@@ -52,3 +52,24 @@ Toda carga/palete em mundos futuros precisa de allow_auto_disable=false.
 - paletes/cargas parados: maior deslocamento 2.2 mm (acomodacao inicial)
 - fator de tempo real 1.00 (medido via /clock), scan 10 Hz
 - teste de levantamento repetido depois do lidar: escorregamento 0.3 cm, carga ficou (2a repeticao)
+
+## Atacarejo 20 x 15 m - VERIFICADO
+
+Mundo principal da demonstracao: `worlds/market.world`, GERADO por `scripts/gen_market.py`
+(planta em `docs/img/market_plan.png`, gerada pelo mesmo script com `--png`).
+- Zonas: recebimento (2 docas, base da empilhadeira), estoque (4 estantes), salao de vendas
+  (gondolas com cortes em posicoes diferentes, 4 caixas, camara fria, estante porta-palete).
+- Divisoria em x = -2.5 com 2 passagens de ~1.85 m.
+- 5 paletes com carga: P1/P2 nas docas, P3/P4 no estoque, P5 na estante do salao.
+  Pontos de entrega drop_1..3 nas pontas das gondolas.
+- Escala ~1:3.5 -> corredores largos (1.6 a 2.4 m) para a empilhadeira girar com palete.
+- Regra do lidar: obstaculo fixo precisa ter >= 0.8 m (lidar a 0.59 m). Os caixas tem altura
+  exagerada por isso. Paletes continuam invisiveis (fora do mapa estatico, de proposito).
+- Gondolas com cortes diferentes para evitar corredores identicos (aliasing do SLAM).
+
+Launch generico: `ros2 launch forklift_bot sim.launch.py [world:=market.world] [gui:=false] [x:= y:= yaw:=]`
+(padrao: atacarejo, base em (-5.0, 5.5)). `warehouse.launch.py` virou atalho para o armazem pequeno.
+
+Verificacao (`scripts/check_market.py`: compara cada raio do lidar com ray casting 2D da planta):
+- 335 raios comparados, 100% dentro de 5 cm (mediana 0.6 cm, pior 3.4 cm), 0 faltando, 0 fantasmas
+- paletes/cargas parados: 1.1 mm; fator de tempo real 1.00 (/clock); controladores do garfo ativos
