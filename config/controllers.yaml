@@ -1,0 +1,24 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    use_sim_time: true
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    fork_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+fork_controller:
+  ros__parameters:
+    joints:
+      - fork_joint
+    command_interfaces:
+      - effort
+    state_interfaces:
+      - position
+      - velocity
+    # PID posicao -> forca. O termo I compensa o peso da carga (sem ele o garfo "cede").
+    gains:
+      fork_joint: {p: 3000.0, i: 1500.0, d: 150.0, i_clamp: 150.0}
+    allow_partial_joints_goal: true
