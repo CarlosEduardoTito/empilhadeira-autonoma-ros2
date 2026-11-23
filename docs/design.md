@@ -102,3 +102,32 @@ Resultado (2a tentativa):
 - fantasmas (> 25 cm): 0 celulas
 - cobertura: 91% do contorno visivel aparece no mapa (faltam faces pouco vistas, p.ex. atras dos caixas)
 - Limitacao: uma unica rodada; paletes nao aparecem no mapa (abaixo do lidar), como planejado.
+
+## Nav2 + AMCL no mapa salvo - VERIFICADO
+
+`ros2 launch forklift_bot nav.launch.py [gui:=false]` = sim + nav2_bringup (map_server + AMCL + navegacao).
+Parametros: `config/nav2_params.yaml`, GERADO por `scripts/gen_nav2_params.py` a partir do padrao do
+Nav2 Humble; o script lista cada ajuste e o motivo. Principais:
+- contorno retangular -0.31..+0.48 m (garfos incluidos) x +-0.18 m, no lugar de robot_radius
+- base_footprint como frame do robo (o padrao usa base_link)
+- Regulated Pure Pursuit no lugar do DWB: gira no lugar e segue suave; sem re (re so no encaixe)
+- 0.22 m/s, 0.6 rad/s; tolerancia de chegada 10 cm / 0.15 rad
+- AMCL: lidar 8 m, alphas 0.1 (odometria boa), pose inicial na base (= origem do mapa)
+- inflacao 0.6 m, fator 4: prefere o meio do corredor
+
+Teste `scripts/eval_nav.py` (5 destinos da operacao, medidos contra a posicao real):
+
+| destino | tempo | percurso | chegada (real) | erro AMCL |
+|---|---|---|---|---|
+| doca 1, frente do P1 | 28 s | 3.5 m | 4 cm, -6 graus | 11.0 cm |
+| estoque, frente do P3 | 58 s | 9.7 m | 11 cm, +8 graus | 3.9 cm |
+| ponta da gondola 2 | 66 s | 11.2 m | 7 cm, -11 graus | 3.8 cm |
+| estante leste, frente do P5 | 66 s | 11.7 m | 5 cm, +8 graus | 9.8 cm |
+| volta para a base | 88 s | 15.4 m | 5 cm, +7 graus | 8.3 cm |
+
+- 5/5 destinos; maior erro do AMCL nas rotas 12.8 cm; rumo do AMCL erra 2-4 graus
+- menor folga real contorno-obstaculo 10 cm (na propria pose de pre-encaixe do P3, como planejado)
+- 0 paletes empurrados
+- CONCLUSAO: suficiente para navegar; INSUFICIENTE para encaixar o garfo (folga ~2.5 cm/lado;
+  4 graus de rumo = ~3 cm na ponta do garfo). O encaixe precisa de sensor proprio (proxima etapa).
+- Limitacoes: uma rodada; sem janela; aviso "planner loop missed rate" (CPU), inofensivo.
