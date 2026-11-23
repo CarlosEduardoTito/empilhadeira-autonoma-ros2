@@ -73,3 +73,32 @@ Launch generico: `ros2 launch forklift_bot sim.launch.py [world:=market.world] [
 Verificacao (`scripts/check_market.py`: compara cada raio do lidar com ray casting 2D da planta):
 - 335 raios comparados, 100% dentro de 5 cm (mediana 0.6 cm, pior 3.4 cm), 0 faltando, 0 fantasmas
 - paletes/cargas parados: 1.1 mm; fator de tempo real 1.00 (/clock); controladores do garfo ativos
+
+## Mapa do atacarejo com SLAM - VERIFICADO
+
+Arquivos: `maps/market.pgm` + `maps/market.yaml` (5 cm/celula, 20.0 x 15.0 m).
+Comparacao com a planta: `docs/img/market_map_vs_plan.png`.
+
+Como foi feito:
+- `ros2 launch forklift_bot slam.launch.py gui:=false` (sim + slam_toolbox online async, `config/slam_params.yaml`)
+- `scripts/map_route.py`: faz o papel do OPERADOR que dirige durante o mapeamento (26 pontos, 123 m,
+  0.2 m/s, giros a 0.4 rad/s). Usa a posicao real SO para dirigir; o mapa vem so de /scan + /odom.
+  Rota conferida antes contra a planta: folga minima 16 cm, inclusive girando.
+- `ros2 run nav2_map_server map_saver_cli -f maps/market --ros-args -p use_sim_time:=true`
+- `scripts/eval_map.py maps/market.yaml saida.png`: compara cada celula ocupada com a planta real.
+
+Problema encontrado e corrigido (bom para o relatorio):
+- 1a tentativa (loop_search_maximum_distance = 4.0 m): mapa ERRADO, estantes duplicadas ~6 m ao norte,
+  precisao 28%, mapa com 22.6 x 21.2 m. O log mostrou otimizacoes do grafo justamente quando o robo
+  entrava em corredores do estoque que nunca tinha visitado: FECHAMENTO DE LACO FALSO. Os corredores
+  sao identicos e ficam a 2.2 m um do outro, dentro do raio de busca de 4 m (aliasing perceptivo).
+- Correcao (um unico parametro): loop_search_maximum_distance = 1.5 m (< 2.2 m entre corredores).
+  Justificativa: a odometria erra so ~0.5%, entao nao e preciso procurar laco tao longe.
+- 2a tentativa: erro do SLAM vs posicao real <= 4 cm na rota inteira (medio 1 cm), sem saltos;
+  5 otimizacoes de laco (todas legitimas); 0 paletes empurrados.
+
+Resultado (2a tentativa):
+- precisao: 100% das celulas ocupadas a ate 10 cm de obstaculo real (mediana 0 cm, p95 5.5 cm, pior 8 cm)
+- fantasmas (> 25 cm): 0 celulas
+- cobertura: 91% do contorno visivel aparece no mapa (faltam faces pouco vistas, p.ex. atras dos caixas)
+- Limitacao: uma unica rodada; paletes nao aparecem no mapa (abaixo do lidar), como planejado.
