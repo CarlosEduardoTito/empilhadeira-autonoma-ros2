@@ -24,6 +24,9 @@
   <xacro:property name="fork_y" value="0.065"/>
   <xacro:property name="fork_floor_gap" value="0.008"/>  <xacro:property name="lift_max" value="0.25"/>
   <xacro:property name="mast_tilt" value="0.0"/>
+  <xacro:property name="lidar_r" value="0.035"/>
+  <xacro:property name="lidar_h" value="0.04"/>
+  <xacro:property name="lidar_range" value="8.0"/>
 
   <xacro:property name="chassis_z_offset" value="${ground_clearance + chassis_z/2 - wheel_radius}"/>
 
@@ -111,6 +114,38 @@
     <child link="mast"/>
     <origin xyz="${mast_x} 0 ${ground_clearance - wheel_radius}"/>
   </joint>
+
+  <link name="lidar_link">
+    <visual><geometry><cylinder radius="${lidar_r}" length="${lidar_h}"/></geometry></visual>
+    <collision><geometry><cylinder radius="${lidar_r}" length="${lidar_h}"/></geometry></collision>
+    <xacro:cyl_inertial m="0.1" r="${lidar_r}" h="${lidar_h}"/>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <parent link="mast"/>
+    <child link="lidar_link"/>
+    <origin xyz="0 0 ${mast_h + lidar_h/2}"/>
+  </joint>
+  <gazebo reference="lidar_link">
+    <material>Gazebo/Black</material>
+    <sensor name="lidar" type="ray">
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <update_rate>10</update_rate>
+      <ray>
+        <scan><horizontal>
+          <samples>360</samples><resolution>1</resolution>
+          <min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle>
+        </horizontal></scan>
+        <range><min>0.12</min><max>${lidar_range}</max><resolution>0.015</resolution></range>
+        <noise><type>gaussian</type><mean>0.0</mean><stddev>0.01</stddev></noise>
+      </ray>
+      <plugin name="lidar_plugin" filename="libgazebo_ros_ray_sensor.so">
+        <ros><remapping>~/out:=scan</remapping></ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>lidar_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
 
   <link name="carriage">
     <visual name="plate">
