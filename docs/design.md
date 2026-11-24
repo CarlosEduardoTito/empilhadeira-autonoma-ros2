@@ -54,6 +54,33 @@ Problemas encontrados:
 - Margem de tombamento com 1 t: com contrapeso de 1800 kg a arrancada em re levantava a traseira.
   2200 kg (total ~2.56 t, dentro da faixa de empilhadeiras reais de 1 t) resolveu.
 
+## Atacarejo 40 x 30 m em tamanho real - VERIFICADO
+
+`scripts/gen_market.py` gera `worlds/market.world` e a planta `docs/img/market_plan.png`; `--check` faz uma
+verificacao geometrica sem simulador. Robo nasce na base (-10.5, 13.0), que sera a origem do mapa.
+
+![planta](img/market_plan.png)
+
+Regras de projeto:
+- 20 x 15 m nao comportava uma empilhadeira de 2.76 m (cabiam ~2 corredores): area passou para 40 x 30 m.
+- Corredores de trabalho de 4.5 m: pegar palete no chao exige 1.2 (palete) + 0.15 + 2.76 (robo) = 4.1 m.
+  Girando no lugar o robo varre 1.49 m de raio vazio e ~1.70 m carregado.
+- Estante porta-palete (estoque e salao, estilo atacarejo): montantes a cada 2.55 m, 2 paletes PBR por vao
+  no chao (folga de 15 cm), painel de fundo de 4 m, longarinas a 1.5 m e 3.0 m (fora do plano do lidar).
+- Lidar a 2.1 m: tudo que deve entrar no mapa passa dessa altura (paredes 6 m, painel 4 m, pilares, camara
+  fria 3 m, postes de 2.4 m nos caixas, cujos balcoes tem 0.9 m). Paletes com carga (1.14 m) ficam
+  invisiveis ao lidar, como antes.
+- 6 paletes (2 nas docas, 3 no estoque, 1 no salao; 350-800 kg) e 3 vaos vazios de entrega no salao.
+
+Verificacao geometrica (`--check`): para cada palete e entrega, a pose de frente para o palete tem folga
+>= 21 cm do contorno e, apos 0.1 m de re, o robo gira carregado. Pegou um erro: o 1o vao do estoque ficava a
+1.0 m da parede oeste e o robo nao conseguia girar para alcanca-lo; as estantes foram afastadas 0.8 m.
+
+Verificacao no Gazebo (`scripts/check_market.py`, robo reposicionado em 6 poses SO para medir):
+3852 raios do lidar comparados com ray casting da planta: 100% dentro de 5 cm (mediana 0.7 cm, pior 3.8 cm),
+0 sem retorno, 1 retorno fantasma (provavel raio rasante numa quina; nao investigado). Paletes parados
+se acomodaram ate 2 mm. Fator de tempo real 0.94.
+
 ## Teste de fisica do levantamento (escala reduzida, substituido pela secao acima)
 Resultado final (mu=0.5 garfo/palete, carga 2 kg solta): palete sobe 7.2 cm (garfo 10 cm - 2.7 cm de folga ate o tampo),
 escorregamento no transporte (re 0.5 m + giro 90 + frente 0.5 m) = 0.2 cm, carga nao cai, inclinacao max do robo 0.1 grau.

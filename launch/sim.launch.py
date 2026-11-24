@@ -1,7 +1,7 @@
 """Mundo + empilhadeira (Gazebo) + robot_state_publisher + controladores do garfo.
 
 Uso: ros2 launch forklift_bot sim.launch.py [world:=market.world] [gui:=false] [x:= y:= yaw:=]
-O padrao e o atacarejo (market.world) com o robo na base (-5.0, 5.5).
+O padrao e o atacarejo (market.world) com o robo na base (-10.5, 13.0) = gen_market.HOME.
 """
 import os
 
@@ -53,8 +53,8 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('world', default_value='market.world'),
         DeclareLaunchArgument('gui', default_value='true'),
-        DeclareLaunchArgument('x', default_value='-5.0'),
-        DeclareLaunchArgument('y', default_value='5.5'),
+        DeclareLaunchArgument('x', default_value='-10.5'),
+        DeclareLaunchArgument('y', default_value='13.0'),
         DeclareLaunchArgument('yaw', default_value='0.0'),
         gazebo, rsp, spawn,
         RegisterEventHandler(OnProcessExit(target_action=spawn, on_exit=spawners)),
