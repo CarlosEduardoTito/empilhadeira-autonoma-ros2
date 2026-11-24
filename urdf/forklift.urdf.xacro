@@ -78,7 +78,7 @@
   <xacro:macro name="wheel" params="name y">
     <link name="${name}_wheel">
       <visual><geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry></visual>
-      <collision><geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry></collision>
+      <collision><geometry><sphere radius="${wheel_radius}"/></geometry></collision>
       <xacro:cyl_inertial m="${wheel_mass}" r="${wheel_radius}" h="${wheel_width}"/>
     </link>
     <joint name="${name}_wheel_joint" type="continuous">

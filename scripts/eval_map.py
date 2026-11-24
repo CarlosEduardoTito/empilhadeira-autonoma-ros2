@@ -17,7 +17,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_market as gm  # noqa: E402
 
-LIDAR_Z = 0.59
+LIDAR_Z = gm.LIDAR_Z
 
 
 def read_yaml(path):
@@ -117,7 +117,7 @@ def main():
         matplotlib.use('Agg')
         import matplotlib.pyplot as plt
         from matplotlib.patches import Rectangle
-        fig, ax = plt.subplots(figsize=(12, 9.6), dpi=110)
+        fig, ax = plt.subplots(figsize=(14, 10.8), dpi=110)
         # mapa em coordenadas do mundo (HOME com yaw ~0: so translacao)
         ext = [hx + origin[0], hx + origin[0] + w * res, hy + origin[1], hy + origin[1] + h * res]
         ax.imshow(grid, cmap='gray', extent=ext, origin='upper', vmin=0, vmax=255)

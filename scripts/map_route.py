@@ -2,34 +2,34 @@
 """Rota de mapeamento do atacarejo: faz o papel do OPERADOR que dirige a empilhadeira durante o mapeamento.
 
 Usa /ground_truth SO para dirigir (como um humano olhando o caminho). O mapa sai do slam_toolbox,
-que usa apenas /scan + /odom (encoders). Gira devagar (0.4 rad/s) para nao borrar o mapa.
-Checa no fim se algum palete foi empurrado (paletes sao invisiveis ao lidar).
+que usa apenas /scan + /odom (encoders). Checa no fim se algum palete foi empurrado (sao invisiveis ao lidar).
 
 Uso: com slam.launch.py rodando -> python3 map_route.py
+     sem simulador             -> python3 map_route.py --check   (confere a rota contra a planta)
 """
 import math
+import os
+import sys
 import time
 
-import rclpy
-import tf2_ros
-from gazebo_msgs.srv import GetEntityState
-from geometry_msgs.msg import Twist
-from nav_msgs.msg import Odometry
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_market as gm  # noqa: E402
 
-# Pontos no centro dos corredores (folga >= 0.5 m p/ girar no lugar). Comeca na base (-5.0, 5.5).
+# Pontos no centro dos corredores; o robo gira no lugar em cada um (raio varrido 1.49 m).
 ROUTE = [
-    (-7.5, 5.5), (-7.5, 2.0), (-3.4, 2.0),                     # recebimento
-    (-3.4, -1.9), (-9.15, -1.9), (-9.15, -4.1), (-3.4, -4.1),  # estoque: corredores A-B e B-C
-    (-3.4, -6.2), (-9.15, -6.2), (-9.15, 0.5), (-3.4, 0.5),    # corredor C-D, volta pelo oeste
-    (-3.4, -1.0), (-1.4, -1.0),                                 # passagem estoque -> salao
-    (-1.4, 5.2), (1.1, 5.2), (1.1, -4.35), (3.3, -4.35),        # salao: corredores das gondolas
-    (3.3, 5.2), (5.5, 5.2), (5.5, -4.35), (8.1, -4.35),
-    (8.1, 6.6), (-1.4, 6.6), (-1.4, 4.0), (-5.0, 4.0),          # fundo do salao, volta ao recebimento
-    (-5.0, 5.5),                                                # base (fecha o laco)
+    (-15.5, 13.0), (-15.5, 2.5), (-8.6, 2.5),                       # recebimento (docas a oeste)
+    (-8.6, -4.3), (-16.5, -4.3), (-8.6, -4.3),                      # estoque: corredor 2 (ida e volta)
+    (-8.6, -11.3), (-16.5, -11.3), (-8.6, -11.3),                   # estoque: corredor 1 (ida e volta)
+    (-8.6, -3.5), (-3.45, -3.5),                                    # porta estoque -> salao
+    (-3.45, 12.4), (3.95, 12.4), (3.95, -9.95), (10.95, -9.95),     # salao: corredor principal, A
+    (10.95, 8.0), (17.8, 8.0), (17.8, -9.95),                       # corredor B, leste
+    (-3.45, -9.95), (-3.45, 8.5), (-8.6, 8.5),                      # frente dos caixas, volta pela porta norte
+    gm.HOME[:2],                                                    # base (fecha o laco)
 ]
-V_MAX, W_MAX = 0.20, 0.4
-HOME = (-5.0, 5.5, 0.0)  # pose inicial = origem do frame map do SLAM (igual a gen_market.HOME)
-PALLETS = ['pallet_1', 'pallet_2', 'pallet_3', 'pallet_4', 'pallet_5']
+V_MAX, W_MAX = 0.5, 0.3
+ARRIVE = 0.10
+HOME = gm.HOME   # pose inicial = origem do frame map do SLAM
+PALLETS = [p[0] for p in gm.PALLETS]
 
 
 def yaw_of(q):
@@ -40,7 +40,39 @@ def wrap(a):
     return (a + math.pi) % (2 * math.pi) - math.pi
 
 
+def check_route():
+    """Sem simulador: o robo gira em cada ponto e percorre cada trecho sem encostar em nada (paletes inclusive)."""
+    rects = gm.obstacle_rects()
+    pts = [HOME[:2]] + ROUTE
+    worst_turn, worst_seg, total = (math.inf, ''), (math.inf, ''), 0.0
+    for k, (x, y) in enumerate(pts):
+        c, who = gm.circle_clear(x, y, gm.R_EMPTY, rects)
+        if c < worst_turn[0]:
+            worst_turn = (c, f'ponto {k} ({x}, {y}) - {who}')
+    for k, ((x0, y0), (x1, y1)) in enumerate(zip(pts, pts[1:]), 1):
+        L = math.hypot(x1 - x0, y1 - y0)
+        total += L
+        yaw = math.atan2(y1 - y0, x1 - x0)
+        for i in range(int(L / 0.25) + 1):
+            t = min(1.0, i * 0.25 / L) if L > 0 else 1.0
+            d, who = gm.footprint_clear(x0 + t * (x1 - x0), y0 + t * (y1 - y0), yaw, rects)
+            if d < worst_seg[0]:
+                worst_seg = (d, f'trecho {k} -> ({x1}, {y1}) - {who}')
+    ok = worst_turn[0] > 0.0 and worst_seg[0] > 0.3
+    print(f'rota: {len(ROUTE)} pontos, {total:.0f} m')
+    print(f'menor folga girando no lugar: {worst_turn[0] * 100:.0f} cm ({worst_turn[1]})')
+    print(f'menor folga do contorno andando: {worst_seg[0] * 100:.0f} cm ({worst_seg[1]})')
+    print('ROTA:', 'OK' if ok else 'FALHOU')
+    return ok
+
+
 def main():
+    import rclpy
+    import tf2_ros
+    from gazebo_msgs.srv import GetEntityState
+    from geometry_msgs.msg import Twist
+    from nav_msgs.msg import Odometry
+
     rclpy.init()
     n = rclpy.create_node('map_route', parameter_overrides=[
         rclpy.parameter.Parameter('use_sim_time', value=True)])
@@ -85,6 +117,7 @@ def main():
     for k, (gx, gy) in enumerate(ROUTE, 1):
         last_progress, best = now(), math.inf
         prev = (st['gt'].position.x, st['gt'].position.y)
+        turning = True
         while True:
             rclpy.spin_once(n, timeout_sec=0.02)
             g = st['gt']
@@ -95,20 +128,22 @@ def main():
                 log_slam_error(now() - start)
                 next_log += 2.0
             d = math.hypot(gx - x, gy - y)
-            if d < 0.05:
+            if d < ARRIVE:
                 break
-            if d < best - 0.01:
-                best, last_progress = d, now()
+            err = wrap(math.atan2(gy - y, gx - x) - yaw_of(g.orientation))
+            if d < best - 0.01 or turning:
+                best, last_progress = min(best, d), now()
             if now() - last_progress > 30.0:
                 cmd.publish(Twist())
                 raise SystemExit(f'TRAVADO indo para o ponto {k} ({gx}, {gy}); robo em ({x:.2f}, {y:.2f})')
-            err = wrap(math.atan2(gy - y, gx - x) - yaw_of(g.orientation))
             t = Twist()
-            if abs(err) > 0.2:   # gira no lugar
+            if abs(err) > (0.05 if turning else 0.25):   # gira no lugar (histerese)
+                turning = True
+                t.angular.z = max(-W_MAX, min(W_MAX, 1.2 * err))
+            else:                                        # anda corrigindo o rumo
+                turning = False
+                t.linear.x = min(V_MAX, 0.4 * d + 0.05)
                 t.angular.z = max(-W_MAX, min(W_MAX, 1.5 * err))
-            else:                # anda corrigindo o rumo
-                t.linear.x = min(V_MAX, 0.5 * d + 0.03)
-                t.angular.z = max(-W_MAX, min(W_MAX, 2.0 * err))
             cmd.publish(t)
         e = f' | erro SLAM {slam_err[-1][1]:.2f} m {slam_err[-1][2]:+.1f} graus' if slam_err else ''
         print(f'ponto {k:2d}/{len(ROUTE)} ({gx:+.2f}, {gy:+.2f}) t={now() - start:6.1f} s{e}', flush=True)
@@ -131,4 +166,6 @@ def main():
 
 
 if __name__ == '__main__':
+    if '--check' in sys.argv:
+        sys.exit(0 if check_route() else 1)
     main()

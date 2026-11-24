@@ -81,6 +81,30 @@ Verificacao no Gazebo (`scripts/check_market.py`, robo reposicionado em 6 poses 
 0 sem retorno, 1 retorno fantasma (provavel raio rasante numa quina; nao investigado). Paletes parados
 se acomodaram ate 2 mm. Fator de tempo real 0.94.
 
+## Mapa SLAM do atacarejo em tamanho real - VERIFICADO
+
+`slam.launch.py` + `scripts/map_route.py` (operador simulado, rota de 226 m em 22 pontos, 0.5 m/s, giros a
+0.3 rad/s; `--check` confere a rota contra a planta sem simulador: folga minima de 39 cm girando e 48 cm andando).
+slam_params: lidar 15 m, mapa atualizado a cada 5 s; `loop_search_maximum_distance` continua 1.5 m (corredores
+iguais agora a 7 m).
+
+Resultado (`maps/market.{pgm,yaml}`, 40 x 30 m a 5 cm):
+- `eval_map.py`: 100% das celulas ocupadas a ate 10 cm da planta (p95 3.5 cm, pior 8.5 cm), 0 fantasmas,
+  cobertura 97.3% (as paredes externas aparecem tracejadas: o lidar so as ve de longe e de raspao)
+- erro do SLAM contra a posicao real: 1-5 cm em 21 dos 22 pontos; nenhum palete empurrado
+- nos ultimos 10 s a medicao subiu ate 2.35 m: o slam_toolbox estava otimizando o grafo (fechamento de laco,
+  Ceres as 04:59:24 e 04:59:35 = t 618-628 s) e parou de publicar map->odom e de aceitar scans ("queue is full");
+  o lookup "mais recente" devolvia uma pose antiga. Nao e erro do mapa (precisao 100%) nem da odometria.
+  Na navegacao quem localiza e o AMCL, entao isso nao afeta o Nav2.
+- rodada anterior identica (mapa perdido por estar em /tmp): 99.0% / cobertura 95.2%, erro do SLAM max 5 cm
+
+![mapa x planta](img/market_map_vs_plan.png)
+
+Problema encontrado na 1a tentativa: mapa girado 9 graus (precisao 9%). Causa medida: a odometria. Em reta ela
+acertava (0.9%), mas girando no lugar a roda CILINDRICA (15 cm de largura, >1 t em cada) patinava: pedido 180 graus,
+real 154.7, odometria 180.7. Com colisao ESFERICA na roda (contato em um ponto; o visual continua cilindro):
+real 180.6, odometria 180.6. Teste de elevacao repetido com a roda esferica: igual (500 e 1000 kg, 0.0 cm, 0.1 grau).
+
 ## Teste de fisica do levantamento (escala reduzida, substituido pela secao acima)
 Resultado final (mu=0.5 garfo/palete, carga 2 kg solta): palete sobe 7.2 cm (garfo 10 cm - 2.7 cm de folga ate o tampo),
 escorregamento no transporte (re 0.5 m + giro 90 + frente 0.5 m) = 0.2 cm, carga nao cai, inclinacao max do robo 0.1 grau.
