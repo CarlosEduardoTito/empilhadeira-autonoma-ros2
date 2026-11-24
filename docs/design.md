@@ -131,3 +131,17 @@ Teste `scripts/eval_nav.py` (5 destinos da operacao, medidos contra a posicao re
 - CONCLUSAO: suficiente para navegar; INSUFICIENTE para encaixar o garfo (folga ~2.5 cm/lado;
   4 graus de rumo = ~3 cm na ponta do garfo). O encaixe precisa de sensor proprio (proxima etapa).
 - Limitacoes: uma rodada; sem janela; aviso "planner loop missed rate" (CPU), inofensivo.
+
+## Demo ao vivo com interface (Gazebo + RViz) - VERIFICADO
+
+`ros2 launch forklift_bot nav.launch.py` agora abre tambem o RViz (config padrao do Nav2, sim time);
+`rviz:=false` para testes sem janela. No RViz, "Nav2 Goal" manda a empilhadeira para o ponto clicado.
+- Volta de 5 destinos com janelas: 5/5, chegada 3-9 cm (mesmo resultado do teste sem janelas).
+- GPU: o WSL usa a RTX 5060 via D3D12 (OpenGL 4.2). Gazebo na GPU = 41 FPS e ~50-90% de CPU;
+  forcando software (LIBGL_ALWAYS_SOFTWARE=1) eram 3-4 FPS e ~450% de CPU. Nao forcar software.
+- Erro do RViz "indexed_8bit_image ... GLSL link" aparece tambem na GPU, mas mapa e costmap
+  sao desenhados normalmente: inofensivo.
+- EM ABERTO: com Gazebo + RViz + Nav2 o fator de tempo real cai para ~0.5 (thread de fisica ~90%
+  de um nucleo); sem janelas era 1.00. Causa nao verificada. Nao afeta os resultados (tudo em
+  tempo simulado), so deixa a demo em camera lenta. Nao aumentar o passo da fisica (1 ms validado
+  no teste de levantamento).
