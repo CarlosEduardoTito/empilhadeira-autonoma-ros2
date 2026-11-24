@@ -1,4 +1,4 @@
-# Decisoes de projeto do URDF (forklift_bot)
+# Decisoes de projeto (forklift_bot)
 
 Os comentarios ficam aqui, nao no URDF: o gazebo_ros2_control repassa o URDF como argumento
 de linha de comando e comentarios XML quebram esse parse (erro "Couldnt parse parameter override rule").
@@ -18,7 +18,43 @@ de linha de comando e comentarios XML quebram esse parse (erro "Couldnt parse pa
 - ===== ros2_control: garfo comandado por FORCA (PID no controlador), nao por teleporte =====
 - Mastro inclinado ~3 graus para tras (mast_tilt=0.05 rad), como empilhadeiras reais: a gravidade empurra a carga contra o encosto (placa do carro) em vez da ponta do garfo.
 
-## Teste de fisica do levantamento - APROVADO
+## Migracao para tamanho real - robo, palete PBR e teste de elevacao - APROVADO
+
+Motivo: o prototipo original era um robo de ~0.8 m levando paletes de 30 cm (escala ~1:4) dentro de
+um atacarejo em tamanho real. Escala misturada nao e crivel; tudo passa a ser em tamanho real.
+As secoes seguintes (armazem, atacarejo, mapa, Nav2) ainda descrevem a escala reduzida e serao refeitas.
+
+Robo (empilhadeira eletrica contrabalancada de 1 t, sem cabine - AGV):
+| item | valor |
+|---|---|
+| comprimento sem garfos / com garfos | 1.66 m / 2.76 m (garfos ate 1.46 m a frente do eixo) |
+| largura (rodas) | 1.01 m |
+| massa total | ~2.56 t (chassi/contrapeso 2200 kg, CM 0.65 m atras do eixo dianteiro) |
+| rodas motrizes | r = 0.18 m, bitola 0.86 m; roda boba traseira a 1.10 m |
+| garfos | 1.10 x 0.12 x 0.045 m, centros a +-0.225 m |
+| elevacao | 0-1.50 m, ate 20 kN (PID do JTC: p=2e5, i=2e5, d=8e3, i_clamp=18 kN) |
+| lidar | topo do mastro, ~2.1 m do chao, 720 raios, 15 m |
+
+Palete PBR (`scripts/pallet_models.py`, fonte unica para todos os mundos): 1.20 x 1.00 x 0.14 m, 25 kg;
+tampo + 3 longarinas; vaos de 0.35 x 0.10 m -> folga garfo/vao ~11.5 cm por lado (era 2.5 cm).
+Carga paletizada: bloco 1.18 x 0.98 x 1.00 m, massa configuravel.
+
+Teste (`gen_lift_test.py` + `eval_lift.py`): encaixar, subir garfo 15 cm, re 1.5 m, giro 90, frente 1.5 m, baixar, recuar.
+| carga | palete subiu | escorregamento | inclinacao max | RTF |
+|---|---|---|---|---|
+| 500 kg | 10.6 cm (esperado 10.5) | 0.0 cm | 0.0 grau | 1.00 |
+| 1000 kg (nominal), contrapeso 1800 kg | 10.6 cm | 0.0 cm | **2.8 graus** (traseira levantou ~5 cm na re) | 1.00 |
+| 1000 kg (nominal), contrapeso 2200 kg | 10.6 cm | 0.0 cm | 0.1 grau | 1.00 |
+
+Problemas encontrados:
+- Robo andava para tras sozinho (~1.5 cm/s, rodas girando com comando zero). Variantes medidas (deslocamento
+  parado em 10 s): base -14.9 cm; solver 300 iteracoes -14.9 cm; rodas 150 kg -14.2 cm; contato das rodas no
+  padrao do Gazebo +0.17 cm. Causa: kp=1e8/kd=1e4 que eu tinha posto nas rodas e na roda boba. Rodas usam o
+  contato padrao; paletes/cargas/garfo mantem kp=1e8/kd=1e4 (sem efeito colateral medido).
+- Margem de tombamento com 1 t: com contrapeso de 1800 kg a arrancada em re levantava a traseira.
+  2200 kg (total ~2.56 t, dentro da faixa de empilhadeiras reais de 1 t) resolveu.
+
+## Teste de fisica do levantamento (escala reduzida, substituido pela secao acima)
 Resultado final (mu=0.5 garfo/palete, carga 2 kg solta): palete sobe 7.2 cm (garfo 10 cm - 2.7 cm de folga ate o tampo),
 escorregamento no transporte (re 0.5 m + giro 90 + frente 0.5 m) = 0.2 cm, carga nao cai, inclinacao max do robo 0.1 grau.
 

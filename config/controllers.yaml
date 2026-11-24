@@ -19,6 +19,7 @@ fork_controller:
       - position
       - velocity
     # PID posicao -> forca. O termo I compensa o peso da carga (sem ele o garfo "cede").
+    # Escala real: carro 100 kg + palete 25 kg + carga ate 1000 kg (~11 kN). i_clamp limita o termo I em N.
     gains:
-      fork_joint: {p: 3000.0, i: 1500.0, d: 150.0, i_clamp: 150.0}
+      fork_joint: {p: 200000.0, i: 200000.0, d: 8000.0, i_clamp: 18000.0}
     allow_partial_joints_goal: true

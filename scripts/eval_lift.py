@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Teste de fisica da empilhadeira (decisivo): encaixar, levantar, transportar (re + giro 90 + frente), baixar.
+"""Teste de fisica da empilhadeira em tamanho real: encaixar, levantar, transportar (re + giro 90 + frente), baixar.
 
 Mede: altura do palete/carga, escorregamento do palete em relacao ao robo, inclinacao maxima do robo.
 A posicao real (/ground_truth e /gazebo/get_entity_state) e usada so para dirigir o teste e medir.
 Uso: com lift_test.launch.py rodando -> python3 eval_lift.py
 """
 import math
+import os
+import sys
 import time
 
 import rclpy
@@ -16,7 +18,16 @@ from nav_msgs.msg import Odometry
 from sensor_msgs.msg import JointState
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 
-LIFT_H = 0.10
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_lift_test as glt  # noqa: E402
+import pallet_models as pm  # noqa: E402
+
+LIFT_H = 0.15                      # altura de transporte do garfo
+FORK_FACE_X = 0.36                 # face do carro porta-garfos com o robo na origem (ver URDF)
+APPROACH = glt.PALLET_CX - pm.PALLET_X / 2 - FORK_FACE_X - 0.04   # para 4 cm antes de encostar
+FORK_TOP0 = 0.01 + 0.045           # topo do garfo abaixado (folga ao chao + espessura)
+EXPECTED_RISE = LIFT_H - (pm.RUNNER_H - FORK_TOP0)   # o garfo sobe "em vazio" ate tocar o tampo
+TRANSPORT = 1.5                    # m de re e de frente com a carga
 
 
 def yaw_of(q):
@@ -123,27 +134,28 @@ def main():
     t.spin(2.0)
     _, _, z_pal0, z_load0 = t.report('inicio')
 
-    t.drive(0.08, 0.30)
+    t.drive(0.25, APPROACH)
     t.report('garfos sob o palete')
 
     t.fork_to(LIFT_H)
     rx0, ry0, z_pal, z_load = t.report('levantado')
     lifted = z_pal - z_pal0
 
-    t.drive(-0.10, 0.50)
-    t.report('apos re 0.5 m')
-    t.turn(0.4, math.pi / 2)
+    t.drive(-0.4, TRANSPORT)
+    t.report(f'apos re {TRANSPORT} m')
+    t.turn(0.3, math.pi / 2)
     t.report('apos giro 90')
-    t.drive(0.10, 0.50)
-    rx1, ry1, _, z_load1 = t.report('apos frente 0.5 m')
+    t.drive(0.4, TRANSPORT)
+    rx1, ry1, _, z_load1 = t.report(f'apos frente {TRANSPORT} m')
 
     t.fork_to(0.0)
     t.report('baixado')
-    t.drive(-0.08, 0.40)
+    t.drive(-0.3, 1.4)
     _, _, z_pal_end, z_load_end = t.report('robo recuou')
 
     print('\n===== RESUMO =====')
-    print(f'palete subiu {lifted * 100:.1f} cm (pedido {LIFT_H * 100:.0f} cm)')
+    print(f'palete subiu {lifted * 100:.1f} cm (esperado {EXPECTED_RISE * 100:.1f} cm: garfo a {LIFT_H * 100:.0f} cm '
+          f'menos {(pm.RUNNER_H - FORK_TOP0) * 100:.1f} cm de folga ate o tampo)')
     print(f'escorregamento do palete no transporte: {math.hypot(rx1 - rx0, ry1 - ry0) * 100:.1f} cm')
     print(f'carga continuou no palete: {"SIM" if abs((z_load1 - z_pal) - (z_load - z_pal)) < 0.02 else "NAO"}')
     print(f'palete no chao no fim: {"SIM" if abs(z_pal_end - z_pal0) < 0.01 else "NAO"} '
