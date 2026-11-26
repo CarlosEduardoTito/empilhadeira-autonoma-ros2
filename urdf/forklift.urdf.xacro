@@ -64,10 +64,7 @@
   </joint>
 
   <link name="base_link">
-    <visual>
-      <origin xyz="${chassis_cx} 0 ${chassis_z_offset}"/>
-      <geometry><box size="${chassis_x} ${chassis_y} ${chassis_z}"/></geometry>
-    </visual>
+    <visual><geometry><mesh filename="package://forklift_bot/meshes/base.dae"/></geometry></visual>
     <collision>
       <origin xyz="${chassis_cx} 0 ${chassis_z_offset}"/>
       <geometry><box size="${chassis_x} ${chassis_y} ${chassis_z}"/></geometry>
@@ -75,9 +72,9 @@
     <xacro:box_inertial m="${chassis_mass}" x="${chassis_x}" y="${chassis_y}" z="${chassis_z}" xyz="${com_x} 0 ${com_z}"/>
   </link>
 
-  <xacro:macro name="wheel" params="name y">
+  <xacro:macro name="wheel" params="name y side">
     <link name="${name}_wheel">
-      <visual><geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry></visual>
+      <visual><geometry><mesh filename="package://forklift_bot/meshes/wheel_${side}.dae"/></geometry></visual>
       <collision><geometry><sphere radius="${wheel_radius}"/></geometry></collision>
       <xacro:cyl_inertial m="${wheel_mass}" r="${wheel_radius}" h="${wheel_width}"/>
     </link>
@@ -88,15 +85,14 @@
       <axis xyz="0 0 1"/>
     </joint>
     <gazebo reference="${name}_wheel">
-      <material>Gazebo/Black</material>
       <mu1>1.0</mu1><mu2>1.0</mu2>
     </gazebo>
   </xacro:macro>
-  <xacro:wheel name="left" y="${wheel_y}"/>
-  <xacro:wheel name="right" y="${-wheel_y}"/>
+  <xacro:wheel name="left" y="${wheel_y}" side="l"/>
+  <xacro:wheel name="right" y="${-wheel_y}" side="r"/>
 
   <link name="caster">
-    <visual><geometry><sphere radius="${caster_radius}"/></geometry></visual>
+    <visual><geometry><mesh filename="package://forklift_bot/meshes/caster.dae"/></geometry></visual>
     <collision><geometry><sphere radius="${caster_radius}"/></geometry></collision>
     <inertial><mass value="${caster_mass}"/>
       <inertia ixx="${0.4*caster_mass*caster_radius*caster_radius}" iyy="${0.4*caster_mass*caster_radius*caster_radius}" izz="${0.4*caster_mass*caster_radius*caster_radius}" ixy="0" ixz="0" iyz="0"/></inertial>
@@ -107,15 +103,11 @@
     <origin xyz="${caster_x} 0 ${caster_radius - wheel_radius}"/>
   </joint>
   <gazebo reference="caster">
-    <material>Gazebo/Grey</material>
     <mu1>0.0</mu1><mu2>0.0</mu2>
   </gazebo>
 
   <link name="mast">
-    <visual>
-      <origin xyz="0 0 ${mast_h/2}"/>
-      <geometry><box size="${mast_t} ${mast_w} ${mast_h}"/></geometry>
-    </visual>
+    <visual><geometry><mesh filename="package://forklift_bot/meshes/mast.dae"/></geometry></visual>
     <collision>
       <origin xyz="0 0 ${mast_h/2}"/>
       <geometry><box size="${mast_t} ${mast_w} ${mast_h}"/></geometry>
@@ -129,7 +121,7 @@
   </joint>
 
   <link name="lidar_link">
-    <visual><geometry><cylinder radius="${lidar_r}" length="${lidar_h}"/></geometry></visual>
+    <visual><geometry><mesh filename="package://forklift_bot/meshes/lidar.dae"/></geometry></visual>
     <collision><geometry><cylinder radius="${lidar_r}" length="${lidar_h}"/></geometry></collision>
     <xacro:cyl_inertial m="0.8" r="${lidar_r}" h="${lidar_h}"/>
   </link>
@@ -139,7 +131,6 @@
     <origin xyz="0 0 ${mast_h + lidar_h/2}"/>
   </joint>
   <gazebo reference="lidar_link">
-    <material>Gazebo/Black</material>
     <sensor name="lidar" type="ray">
       <always_on>true</always_on>
       <visualize>false</visualize>
@@ -164,7 +155,7 @@
   <xacro:property name="cam_z" value="1.95"/>
   <xacro:property name="cam_pitch" value="0.52"/>
   <link name="fork_camera">
-    <visual><geometry><box size="0.06 0.10 0.04"/></geometry></visual>
+    <visual><geometry><mesh filename="package://forklift_bot/meshes/camera.dae"/></geometry></visual>
     <xacro:box_inertial m="0.3" x="0.06" y="0.10" z="0.04"/>
   </link>
   <joint name="fork_camera_joint" type="fixed">
@@ -179,7 +170,6 @@
     <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
   </joint>
   <gazebo reference="fork_camera">
-    <material>Gazebo/Black</material>
     <sensor name="fork_camera" type="camera">
       <always_on>true</always_on>
       <visualize>false</visualize>
@@ -198,26 +188,15 @@
   </gazebo>
 
   <link name="carriage">
-    <visual name="plate">
-      <origin xyz="0 0 ${carriage_h/2}"/>
-      <geometry><box size="0.04 ${carriage_w} ${carriage_h}"/></geometry>
-    </visual>
+    <visual><geometry><mesh filename="package://forklift_bot/meshes/carriage.dae"/></geometry></visual>
     <collision name="plate">
       <origin xyz="0 0 ${carriage_h/2}"/>
       <geometry><box size="0.04 ${carriage_w} ${carriage_h}"/></geometry>
     </collision>
-    <visual name="fork_left">
-      <origin xyz="${0.02 + fork_len/2} ${fork_y} 0"/>
-      <geometry><box size="${fork_len} ${fork_w} ${fork_t}"/></geometry>
-    </visual>
     <collision name="fork_left">
       <origin xyz="${0.02 + fork_len/2} ${fork_y} 0"/>
       <geometry><box size="${fork_len} ${fork_w} ${fork_t}"/></geometry>
     </collision>
-    <visual name="fork_right">
-      <origin xyz="${0.02 + fork_len/2} ${-fork_y} 0"/>
-      <geometry><box size="${fork_len} ${fork_w} ${fork_t}"/></geometry>
-    </visual>
     <collision name="fork_right">
       <origin xyz="${0.02 + fork_len/2} ${-fork_y} 0"/>
       <geometry><box size="${fork_len} ${fork_w} ${fork_t}"/></geometry>
@@ -233,14 +212,11 @@
     <dynamics damping="2000.0" friction="100.0"/>
   </joint>
   <gazebo reference="carriage">
-    <material>Gazebo/Yellow</material>
     <mu1>0.5</mu1><mu2>0.5</mu2>
     <kp>100000000.0</kp><kd>10000.0</kd>
     <minDepth>0.001</minDepth><maxVel>0.1</maxVel>
   </gazebo>
 
-  <gazebo reference="base_link"><material>Gazebo/Orange</material></gazebo>
-  <gazebo reference="mast"><material>Gazebo/DarkGrey</material></gazebo>
 
   <ros2_control name="GazeboSystem" type="system">
     <hardware><plugin>gazebo_ros2_control/GazeboSystem</plugin></hardware>

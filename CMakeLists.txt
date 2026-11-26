@@ -3,7 +3,7 @@ project(forklift_bot)
 
 find_package(ament_cmake REQUIRED)
 
-install(DIRECTORY urdf launch worlds config maps models
+install(DIRECTORY urdf launch worlds config maps models meshes
   DESTINATION share/${PROJECT_NAME})
 
 install(PROGRAMS scripts/aruco_detector.py scripts/pallet_models.py

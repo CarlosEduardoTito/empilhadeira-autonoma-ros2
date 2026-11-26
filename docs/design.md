@@ -189,6 +189,40 @@ Teste `scripts/eval_docking.py`: robo posto na aproximacao com erro proposital; 
 - o palete sobe 10.5-10.6 cm (garfo 15 cm menos 4.5 cm de folga ate o tampo), como no teste de elevacao
 - limitacao: o desvio lateral foi so pela pose inicial; Nav2 + encaixe juntos sao testados na missao completa
 
+## Visual de AGV industrial (malhas) - VERIFICADO
+
+![empilhadeira AGV no Gazebo](img/forklift_agv.jpg)
+
+So o VISUAL mudou: colisao, massas, juntas, atrito e contato continuam os mesmos, entao fisica, Nav2 e
+encaixe valem como antes. `scripts/gen_meshes.py` gera as malhas por codigo (numpy, sem Blender) e grava
+COLLADA (`meshes/*.dae`) com as cores embutidas; cada malha esta no frame do seu link:
+
+| malha | link | conteudo |
+|---|---|---|
+| base.dae | base_link | corpo laranja arredondado, contrapeso cinza com traseira curva, para-choque zebrado, paralamas, faixa de LED azul, grade lateral, console com tela, giroflex, 2 botoes de emergencia, 2 scanners de seguranca, cilindros de inclinacao |
+| wheel_l/r.dae | rodas | pneu com sulcos, aro com furos e porcas (mostram a rotacao); lado de fora espelhado |
+| mast.dae | mast | trilhos em C e em I, travessas, cilindro de elevacao com haste cromada, correntes, polias, suporte da camera |
+| carriage.dae | carriage | barras porta-garfos, garfos em L (haste + curva + lamina com ponta afinada), travas |
+| caster/lidar/camera.dae | idem | rodizio com garfo, lidar com janela, camera com lente |
+
+- restricoes do gerador: o robo montado cabe no footprint do Nav2 (x -1.30..1.46, y +-0.505, conferido pelo
+  `--preview`); topo e fundo da lamina do garfo = colisao (z +-0.0225), senao o palete pareceria flutuar
+- nada de `<material>` do Gazebo nesses links: ele sobrescreveria as cores do .dae
+- `package://forklift_bot/meshes/...`: o Gazebo resolve pelo GAZEBO_MODEL_PATH, entao `sim.launch.py` acrescenta a
+  pasta `share` do ws (o RViz resolve pelo ament_index)
+- ~27 mil triangulos no total; FPS do gzclient ~58 com o robo novo (~62 antes; medida unica, mesma ordem)
+- regerar: `python3 scripts/gen_meshes.py meshes [--preview pasta]` (a previa e um PNG em matplotlib)
+
+Revalidado com o visual novo (a camera ve os garfos novos):
+
+| teste | antes | com o visual novo |
+|---|---|---|
+| ArUco (30 poses) | 30/30, lateral < 1 cm, rumo < 1.5 graus | 30/30, lateral <= 0.9 cm, rumo <= 1.4 graus, 0 falsos positivos |
+| encaixe (9 ciclos pegar + guardar) | 9/9, guardar <= 0.8 / 1.1 cm | 9/9, guardar <= 0.6 / 1.3 cm / 0.3 graus, palete empurrado 0.0 cm |
+
+- limitacao ja existente (nao causada pelo visual): com o garfo acima de ~1.38 m o carro passa pela altura da camera
+  do mastro; hoje so se usa o garfo a 15 cm, mas guardar nas longarinas (1.45/2.95 m) vai exigir mudar a camera
+
 ## Teste de fisica do levantamento (escala reduzida, substituido pela secao acima)
 Resultado final (mu=0.5 garfo/palete, carga 2 kg solta): palete sobe 7.2 cm (garfo 10 cm - 2.7 cm de folga ate o tampo),
 escorregamento no transporte (re 0.5 m + giro 90 + frente 0.5 m) = 0.2 cm, carga nao cai, inclinacao max do robo 0.1 grau.

@@ -25,6 +25,8 @@ def generate_launch_description():
 
     # texturas ArUco: model://forklift_markers (gerado por scripts/gen_aruco.py)
     model_path = AppendEnvironmentVariable('GAZEBO_MODEL_PATH', os.path.join(pkg, 'models'))
+    # malhas do robo: package://forklift_bot/meshes/... e resolvido pelo Gazebo como <share>/forklift_bot/meshes
+    share_path = AppendEnvironmentVariable('GAZEBO_MODEL_PATH', os.path.dirname(pkg))
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(gazebo_ros, 'launch', 'gazebo.launch.py')),
@@ -63,6 +65,6 @@ def generate_launch_description():
         DeclareLaunchArgument('x', default_value='-10.5'),
         DeclareLaunchArgument('y', default_value='13.0'),
         DeclareLaunchArgument('yaw', default_value='0.0'),
-        model_path, gazebo, rsp, spawn, aruco,
+        model_path, share_path, gazebo, rsp, spawn, aruco,
         RegisterEventHandler(OnProcessExit(target_action=spawn, on_exit=spawners)),
     ])
