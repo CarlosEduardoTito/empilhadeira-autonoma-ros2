@@ -134,6 +134,36 @@ palete/vao, ponta do garfo a 15 cm), medidos contra a posicao real:
   Suficiente para navegar; o encaixe no palete fica com a camera + ArUco (proxima etapa)
 - avisos: "planner loop missed rate" (11x, mapa 4x maior; inofensivo)
 
+## Camera + marcadores ArUco para o encaixe - VERIFICADO
+
+Por que: o AMCL erra ate ~23 cm; para encaixar o garfo e preciso medir o palete (ou o vao) direto.
+
+- Camera `fork_camera` no topo do mastro (~2.0 m do chao), inclinada 30 graus para baixo, 800x600, 69 graus de
+  abertura, 10 Hz (`/fork_camera/image_raw`). No alto ela enxerga por cima da carga levantada (uma camera na altura
+  do garfo ficaria tapada pela propria carga ao guardar o palete).
+- Marcadores DICT_4X4_250 (`scripts/gen_aruco.py` gera as texturas em `models/forklift_markers`):
+  - carga de cada palete: placa de 0.40 m (marcador 0.30 m) nas duas faces de entrada dos garfos, id = numero do palete
+  - etiqueta de endereco em cada vao de estante: placa de 0.32 m (marcador 0.24 m) na longarina de 1.5 m, ids 20-111
+    (`gen_market.LABELS` / `MARKER_ID`), como as etiquetas de localizacao de armazens reais
+- `scripts/aruco_detector.py` (iniciado pelo `sim.launch.py`): publica TF camera -> `aruco_<id>` e `/aruco/detections`
+  (JSON). Usa so imagem + camera_info.
+
+![camera](img/camera_pallet.png)
+
+Teste (`scripts/eval_aruco.py`): robo em 6 poses por alvo (pre-encaixe, recuado 1 e 2 m, deslocado 0.3 m, rumo
++-10 graus) diante de P1, P3, P6 e das etiquetas de drop_2 e drop_3; pose medida x pose real do marcador:
+
+| distancia | poses | erro de posicao medio (pior) | erro lateral pior | erro de rumo medio (pior) |
+|---|---|---|---|---|
+| ate 2.5 m | 10 | 0.5 cm (1.7) | 0.4 cm | 0.2 graus (0.6) |
+| 2.5-3.7 m | 20 | 1.9 cm (5.2) | 0.9 cm | 0.4 graus (1.4) |
+
+- 30/30 detectados, nenhum id falso. O erro maior e na profundidade; lateral e rumo (o que importa para o garfo
+  entrar no vao, folga de 11.5 cm por lado) ficam abaixo de 1 cm e 1.5 graus.
+- Com a camera a 35 graus as etiquetas dos vaos (1.56 m de altura) saiam do quadro a 3.7 m (28/30); a 30 graus, 30/30.
+- Primeira rodada: 0/30 porque o plugin publicava em /fork_camera/fork_camera/image_raw (namespace + nome).
+- Custo: fator de tempo real 0.94 -> 0.72 com a camera renderizando. Lidar e paletes sem mudanca (check_market).
+
 ## Teste de fisica do levantamento (escala reduzida, substituido pela secao acima)
 Resultado final (mu=0.5 garfo/palete, carga 2 kg solta): palete sobe 7.2 cm (garfo 10 cm - 2.7 cm de folga ate o tampo),
 escorregamento no transporte (re 0.5 m + giro 90 + frente 0.5 m) = 0.2 cm, carga nao cai, inclinacao max do robo 0.1 grau.

@@ -1,0 +1,1920 @@
+material ArucoMarker/0
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_0.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/1
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_1.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/2
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_2.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/3
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_3.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/4
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_4.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/5
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_5.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/6
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_6.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/7
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_7.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/8
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_8.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/9
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_9.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/10
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_10.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/11
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_11.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/12
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_12.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/13
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_13.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/14
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_14.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/15
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_15.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/16
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_16.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/17
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_17.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/18
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_18.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/19
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_19.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/20
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_20.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/21
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_21.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/22
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_22.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/23
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_23.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/24
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_24.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/25
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_25.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/26
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_26.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/27
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_27.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/28
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_28.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/29
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_29.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/30
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_30.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/31
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_31.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/32
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_32.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/33
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_33.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/34
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_34.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/35
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_35.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/36
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_36.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/37
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_37.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/38
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_38.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/39
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_39.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/40
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_40.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/41
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_41.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/42
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_42.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/43
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_43.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/44
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_44.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/45
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_45.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/46
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_46.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/47
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_47.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/48
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_48.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/49
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_49.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/50
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_50.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/51
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_51.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/52
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_52.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/53
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_53.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/54
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_54.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/55
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_55.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/56
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_56.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/57
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_57.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/58
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_58.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/59
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_59.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/60
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_60.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/61
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_61.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/62
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_62.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/63
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_63.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/64
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_64.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/65
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_65.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/66
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_66.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/67
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_67.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/68
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_68.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/69
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_69.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/70
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_70.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/71
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_71.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/72
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_72.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/73
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_73.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/74
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_74.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/75
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_75.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/76
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_76.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/77
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_77.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/78
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_78.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/79
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_79.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/80
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_80.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/81
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_81.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/82
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_82.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/83
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_83.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/84
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_84.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/85
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_85.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/86
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_86.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/87
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_87.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/88
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_88.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/89
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_89.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/90
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_90.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/91
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_91.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/92
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_92.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/93
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_93.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/94
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_94.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/95
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_95.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/96
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_96.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/97
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_97.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/98
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_98.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/99
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_99.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/100
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_100.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/101
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_101.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/102
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_102.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/103
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_103.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/104
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_104.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/105
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_105.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/106
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_106.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/107
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_107.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/108
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_108.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/109
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_109.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/110
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_110.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/111
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_111.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/112
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_112.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/113
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_113.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/114
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_114.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/115
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_115.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/116
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_116.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/117
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_117.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/118
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_118.png
+        filtering none
+      }
+    }
+  }
+}
+material ArucoMarker/119
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture aruco_119.png
+        filtering none
+      }
+    }
+  }
+}

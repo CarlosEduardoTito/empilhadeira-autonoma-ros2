@@ -61,9 +61,37 @@ def pallet(name, x, y, yaw):
     </model>"""
 
 
-def load(name, x, y, yaw, material, mass=500.0):
+def aruco_mat(marker_id):
+    return ('<material><script><uri>model://forklift_markers/materials/scripts</uri>'
+            '<uri>model://forklift_markers/materials/textures</uri>'
+            f'<name>ArucoMarker/{marker_id}</name></script></material>')
+
+
+def aruco_plate(name, x, y, z, yaw, side, marker_id):
+    """Visual (sem colisao) de uma placa ArUco quadrada de lado 'side', de frente para +x local rodado de 'yaw'."""
+    return (f'\n        <visual name="{name}"><pose>{x} {y} {z} 0 0 {yaw:.6f}</pose>'
+            f'<geometry><box><size>0.002 {side} {side}</size></box></geometry>{aruco_mat(marker_id)}'
+            '<cast_shadows>false</cast_shadows></visual>')
+
+
+MARKER_SIDE = 0.40          # placa na carga; lado preto do marcador = 0.30 m (ids 1-19)
+MARKER_Z = 0.0              # centro da placa = centro da carga (0.64 m do chao)
+LABEL_SIDE = 0.32           # etiqueta de endereco na longarina; lado preto = 0.24 m (ids >= 20)
+BLACK = 6.0 / 8.0           # fracao preta da placa (ver gen_aruco.py)
+
+
+def marker_black_size(marker_id):
+    return (MARKER_SIDE if marker_id < 20 else LABEL_SIDE) * BLACK
+
+
+def load(name, x, y, yaw, material, mass=500.0, marker_id=None):
+    """Carga paletizada. Com marker_id: placa ArUco nas DUAS faces por onde os garfos entram (+-x local)."""
     z = PALLET_H + LOAD_H / 2 + 0.002
     size = f'{LOAD_X} {LOAD_Y} {LOAD_H}'
+    plates = ''
+    if marker_id is not None:
+        for k, (sx, ang) in enumerate(((1, 0.0), (-1, 3.141593))):
+            plates += aruco_plate(f'aruco_{k}', sx * (LOAD_X / 2 + 0.0015), 0.0, MARKER_Z, ang, MARKER_SIDE, marker_id)
     return f"""
     <model name="{name}">
       <allow_auto_disable>false</allow_auto_disable>
@@ -74,6 +102,6 @@ def load(name, x, y, yaw, material, mass=500.0):
           <inertia>{_box_inertia(mass, LOAD_X, LOAD_Y, LOAD_H)}</inertia>
         </inertial>
         <collision name="c"><geometry><box><size>{size}</size></box></geometry>{_surface(0.6)}</collision>
-        <visual name="v"><geometry><box><size>{size}</size></box></geometry>{MAT.format(material)}</visual>
+        <visual name="v"><geometry><box><size>{size}</size></box></geometry>{MAT.format(material)}</visual>{plates}
       </link>
     </model>"""

@@ -20,7 +20,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pallet_models import MAT, PALLET_X, PALLET_Y, load, pallet  # noqa: E402
+from pallet_models import LABEL_SIDE, MAT, PALLET_X, PALLET_Y, aruco_plate, load, pallet  # noqa: E402
 
 XMAX, YMAX = 20.0, 15.0
 H = 6.0        # paredes externas e divisoria (pe-direito)
@@ -49,6 +49,8 @@ WALLS = [  # (nome, x1, y1, x2, y2)
 BLOCKS = []   # (nome, cx, cy, sx, sy, altura, material, zona) -- do chao ate 'altura'
 DECOR = []    # (nome, cx, cy, sx, sy, sz, cz, material) -- longarinas etc. (fora do plano do lidar)
 SLOTS = {}    # nome do vao -> (x, y, yaw) da posicao do palete
+LABELS = {}   # nome do vao -> (x, y, z, yaw da normal) da etiqueta ArUco de endereco
+LABEL_Z = 1.56   # centro da etiqueta: de 1.40 (base da longarina) a 1.72 m; acima da carga (topo 1.14 m)
 
 
 def rack(name, axis, u0, nbays, v0, kind, zone, color='Gazebo/Blue'):
@@ -87,8 +89,14 @@ def rack(name, axis, u0, nbays, v0, kind, zone, color='Gazebo/Blue'):
             for s, du in enumerate((0.70, 1.85)):
                 u, v = u0 + k * BAY + du, fv - sgn * SLOT_DEPTH / 2
                 yaw = math.pi / 2 if axis == 'x' else 0.0
-                SLOTS[f'{name}_f{fi}_b{k}_s{s}'] = (round(u, 3), round(v, 3), yaw) if axis == 'x' else \
-                    (round(v, 3), round(u, 3), yaw)
+                sn = f'{name}_f{fi}_b{k}_s{s}'
+                SLOTS[sn] = (round(u, 3), round(v, 3), yaw) if axis == 'x' else (round(v, 3), round(u, 3), yaw)
+                # etiqueta de endereco: na frente da longarina de baixo, centrada no vao, virada para o corredor
+                lv = fv - sgn * (0.05 - 0.0015)
+                if axis == 'x':
+                    LABELS[sn] = (round(u, 3), round(lv, 4), LABEL_Z, math.pi / 2 if sgn > 0 else -math.pi / 2)
+                else:
+                    LABELS[sn] = (round(lv, 4), round(u, 3), LABEL_Z, 0.0 if sgn > 0 else math.pi)
     return depth
 
 
@@ -146,6 +154,10 @@ SLOTS['dock_2'] = (-18.5, 6.0, 0.0)
 PALLETS = [(pn, ln, *SLOTS[s][:3], m) for pn, ln, s, m, _ in _P]
 LOAD_MASS = {ln: kg for _, ln, _, _, kg in _P}
 
+# ids ArUco (DICT_4X4_250): palete k -> k (placa na carga); vaos -> 20, 21, ... em ordem alfabetica
+MARKER_ID = {pn: int(pn.split('_')[1]) for pn, *_ in PALLETS}
+MARKER_ID.update({sn: 20 + i for i, sn in enumerate(sorted(LABELS))})
+
 
 def wall_rect(x1, y1, x2, y2):
     cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
@@ -176,7 +188,15 @@ def write_world(out):
     body += ''.join(box_model(n, x, y, cz, sx, sy, sz, m) for n, x, y, sx, sy, sz, cz, m in DECOR)
     body += ''.join(box_model(n, x, y, 0.001, sx, sy, 0.002, m, collision=False) for n, x, y, sx, sy, m in MARKS)
     for pn, ln, x, y, yaw, mat in PALLETS:
-        body += pallet(pn, x, y, yaw) + load(ln, x, y, yaw, mat, LOAD_MASS[ln])
+        body += pallet(pn, x, y, yaw) + load(ln, x, y, yaw, mat, LOAD_MASS[ln], MARKER_ID[pn])
+    plates = ''.join(aruco_plate(f'label_{sn}', x, y, z, yaw, LABEL_SIDE, MARKER_ID[sn])
+                     for sn, (x, y, z, yaw) in sorted(LABELS.items()))
+    body += f"""
+    <model name="rack_labels">
+      <static>true</static>
+      <link name="link">{plates}
+      </link>
+    </model>"""
     world = f"""<?xml version="1.0"?>
 <!-- GERADO por scripts/gen_market.py -- edite o script, nao este arquivo -->
 <sdf version="1.6">

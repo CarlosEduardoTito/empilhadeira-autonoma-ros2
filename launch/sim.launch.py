@@ -1,4 +1,4 @@
-"""Mundo + empilhadeira (Gazebo) + robot_state_publisher + controladores do garfo.
+"""Mundo + empilhadeira (Gazebo) + robot_state_publisher + controladores do garfo + detector ArUco.
 
 Uso: ros2 launch forklift_bot sim.launch.py [world:=market.world] [gui:=false] [x:= y:= yaw:=]
 O padrao e o atacarejo (market.world) com o robo na base (-10.5, 13.0) = gen_market.HOME.
@@ -7,7 +7,8 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, RegisterEventHandler
+from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument, IncludeLaunchDescription,
+                            RegisterEventHandler)
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
@@ -21,6 +22,9 @@ def generate_launch_description():
 
     robot_description = ParameterValue(
         Command(['xacro ', os.path.join(pkg, 'urdf', 'forklift.urdf.xacro')]), value_type=str)
+
+    # texturas ArUco: model://forklift_markers (gerado por scripts/gen_aruco.py)
+    model_path = AppendEnvironmentVariable('GAZEBO_MODEL_PATH', os.path.join(pkg, 'models'))
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(gazebo_ros, 'launch', 'gazebo.launch.py')),
@@ -42,6 +46,9 @@ def generate_launch_description():
         output='screen',
     )
 
+    aruco = Node(package='forklift_bot', executable='aruco_detector.py', output='log',
+                 parameters=[{'use_sim_time': True}])
+
     spawners = [
         Node(package='controller_manager', executable='spawner',
              arguments=[name, '--controller-manager', '/controller_manager',
@@ -56,6 +63,6 @@ def generate_launch_description():
         DeclareLaunchArgument('x', default_value='-10.5'),
         DeclareLaunchArgument('y', default_value='13.0'),
         DeclareLaunchArgument('yaw', default_value='0.0'),
-        gazebo, rsp, spawn,
+        model_path, gazebo, rsp, spawn, aruco,
         RegisterEventHandler(OnProcessExit(target_action=spawn, on_exit=spawners)),
     ])

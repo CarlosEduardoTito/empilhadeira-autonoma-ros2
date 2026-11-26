@@ -160,6 +160,43 @@
     </sensor>
   </gazebo>
 
+  <xacro:property name="cam_x" value="0.08"/>
+  <xacro:property name="cam_z" value="1.95"/>
+  <xacro:property name="cam_pitch" value="0.52"/>
+  <link name="fork_camera">
+    <visual><geometry><box size="0.06 0.10 0.04"/></geometry></visual>
+    <xacro:box_inertial m="0.3" x="0.06" y="0.10" z="0.04"/>
+  </link>
+  <joint name="fork_camera_joint" type="fixed">
+    <parent link="mast"/>
+    <child link="fork_camera"/>
+    <origin xyz="${cam_x} 0 ${cam_z}" rpy="0 ${cam_pitch} 0"/>
+  </joint>
+  <link name="fork_camera_optical"/>
+  <joint name="fork_camera_optical_joint" type="fixed">
+    <parent link="fork_camera"/>
+    <child link="fork_camera_optical"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+  <gazebo reference="fork_camera">
+    <material>Gazebo/Black</material>
+    <sensor name="fork_camera" type="camera">
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <update_rate>10</update_rate>
+      <camera>
+        <horizontal_fov>1.2</horizontal_fov>
+        <image><width>800</width><height>600</height><format>R8G8B8</format></image>
+        <clip><near>0.05</near><far>20.0</far></clip>
+        <noise><type>gaussian</type><mean>0.0</mean><stddev>0.005</stddev></noise>
+      </camera>
+      <plugin name="fork_camera_plugin" filename="libgazebo_ros_camera.so">
+        <camera_name>fork_camera</camera_name>
+        <frame_name>fork_camera_optical</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
   <link name="carriage">
     <visual name="plate">
       <origin xyz="0 0 ${carriage_h/2}"/>
