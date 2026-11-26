@@ -164,6 +164,31 @@ Teste (`scripts/eval_aruco.py`): robo em 6 poses por alvo (pre-encaixe, recuado 
 - Primeira rodada: 0/30 porque o plugin publicava em /fork_camera/fork_camera/image_raw (namespace + nome).
 - Custo: fator de tempo real 0.94 -> 0.72 com a camera renderizando. Lidar e paletes sem mudanca (check_market).
 
+## Encaixe guiado por ArUco: pegar e guardar - VERIFICADO
+
+`scripts/docking.py` (classe `Docker`, usa SO camera + odometria + estado do garfo):
+1. parte da pose de aproximacao (pre-encaixe recuado 1 m, onde o Nav2 deixa o robo; erro de ate ~14 cm)
+2. parado, faz a media de 8 deteccoes do marcador -> linha de entrada no frame odom
+   - pegar: alvo = carro do garfo a 3 cm da face da carga
+   - guardar: alvo = centro do palete carregado no centro do vao (pela etiqueta da longarina)
+3. segue a linha a 0.12 m/s (0.06 no fim) com w = -1.6*rumo - 8.0*erro_lateral (erro lateral se comporta como
+   s^2 + 1.6 s + v*8, wn ~1 rad/s): corrige 15 cm em ~1 m, antes dos garfos entrarem. A linha e atualizada
+   pela camera ate o eixo ficar a 1.15 m do marcador; dali em diante (~70 cm) so odometria (erro 0.9%)
+4. garfo sobe 15 cm (pegar) ou desce (guardar); re de 2.2 m (eixo volta a ~2.6 m da face: da para girar carregado)
+
+Teste `scripts/eval_docking.py`: robo posto na aproximacao com erro proposital; pega o palete, vai ao vao vizinho
+(giro + 1.15 m de lado, so no teste), guarda pela etiqueta. Medido pela posicao real:
+
+| cenario | erros iniciais | ciclos | palete empurrado | desalinhamento no garfo | erro ao guardar (lateral / prof. / rumo) |
+|---|---|---|---|---|---|
+| P6, salao (row3) | 0; +15 cm +5 graus; -15 cm -5 graus | 3/3 | 0.0 cm | <= 0.4 cm, 0.1 graus | <= 0.8 / 1.1 cm / 0.4 graus |
+| P3, estoque junto a parede | idem | 3/3 | 0.0 cm | <= 0.4 cm, 0.2 graus | <= 0.8 / 0.6 cm / 0.5 graus |
+| P4, estante dupla | idem | 3/3 | 0.0 cm | <= 0.4 cm, 0.1 graus | <= 0.6 / 1.1 cm / 0.5 graus |
+
+- 9/9 ciclos; palete no chao e carga em cima 9/9; folga do vao e 15 cm por lado, o erro maximo foi 0.8 cm
+- o palete sobe 10.5-10.6 cm (garfo 15 cm menos 4.5 cm de folga ate o tampo), como no teste de elevacao
+- limitacao: o desvio lateral foi so pela pose inicial; Nav2 + encaixe juntos sao testados na missao completa
+
 ## Teste de fisica do levantamento (escala reduzida, substituido pela secao acima)
 Resultado final (mu=0.5 garfo/palete, carga 2 kg solta): palete sobe 7.2 cm (garfo 10 cm - 2.7 cm de folga ate o tampo),
 escorregamento no transporte (re 0.5 m + giro 90 + frente 0.5 m) = 0.2 cm, carga nao cai, inclinacao max do robo 0.1 grau.
