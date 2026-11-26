@@ -22,7 +22,7 @@ de linha de comando e comentarios XML quebram esse parse (erro "Couldnt parse pa
 
 Motivo: o prototipo original era um robo de ~0.8 m levando paletes de 30 cm (escala ~1:4) dentro de
 um atacarejo em tamanho real. Escala misturada nao e crivel; tudo passa a ser em tamanho real.
-As secoes seguintes (armazem, atacarejo, mapa, Nav2) ainda descrevem a escala reduzida e serao refeitas.
+As secoes marcadas "escala reduzida" ficam como historico do prototipo.
 
 Robo (empilhadeira eletrica contrabalancada de 1 t, sem cabine - AGV):
 | item | valor |
@@ -105,6 +105,35 @@ acertava (0.9%), mas girando no lugar a roda CILINDRICA (15 cm de largura, >1 t 
 real 154.7, odometria 180.7. Com colisao ESFERICA na roda (contato em um ponto; o visual continua cilindro):
 real 180.6, odometria 180.6. Teste de elevacao repetido com a roda esferica: igual (500 e 1000 kg, 0.0 cm, 0.1 grau).
 
+## Nav2 + AMCL em tamanho real - VERIFICADO
+
+`ros2 launch forklift_bot nav.launch.py` (sim + mapa salvo + AMCL + Nav2 + RViz; `gui:=false rviz:=false` para teste).
+`scripts/gen_nav2_params.py` (padrao do Nav2 Humble + ajustes):
+- contorno -1.30..+1.60 x +-0.505 m (frente = palete PBR carregado; o pior caso serve vazio e carregado)
+- 0.6 m/s e 0.4 rad/s; aceleracao 0.4 m/s2 e 0.8 rad/s2 (abaixo do que as rodas entregam)
+- inflacao 2.0 m (> raio circunscrito de 1.68 m): o planejador prefere o meio dos corredores, onde da para girar
+- AMCL com lidar de 15 m; Regulated Pure Pursuit sem re; tolerancia de chegada 10 cm / 0.10 rad
+
+Teste `scripts/eval_nav.py`: destinos calculados pela planta (`gen_market.pre_pick`: robo de frente para o
+palete/vao, ponta do garfo a 15 cm), medidos contra a posicao real:
+
+| destino | tempo | percurso | chegada (real) | erro AMCL |
+|---|---|---|---|---|
+| doca 1, frente do P1 | 22 s | 6.1 m | 13 cm, +3 graus | 10.6 cm |
+| estoque, frente do P3 | 65 s | 32.8 m | 4 cm, -3 graus | 5.3 cm |
+| salao, vao de entrega drop_2 | 71 s | 35.8 m | 11 cm, +2 graus | 3.0 cm |
+| salao, frente do P6 | 36 s | 14.2 m | 14 cm, -2 graus | 6.1 cm |
+| corredor leste (4.2 m), vao drop_3 | 54 s | 21.2 m | 6 cm, +2 graus | 7.5 cm |
+| volta para a base | 79 s | 38.7 m | 6 cm, +2 graus | 10.4 cm |
+
+- 6/6 destinos, 149 m em 5.5 min; nenhum palete empurrado
+- maior erro do AMCL nas rotas 22.9 cm; rumo do AMCL erra < 1 grau (antes 2-4 graus, com a roda cilindrica)
+- menor folga real contorno-obstaculo 7.9 cm, na pose de frente para o P1 (garfo para a 15 cm do palete, menos
+  13 cm de erro de chegada) - por projeto
+- chegada ate 14 cm do destino: o Nav2 confere a chegada pela pose do AMCL, entao o erro do AMCL soma a tolerancia.
+  Suficiente para navegar; o encaixe no palete fica com a camera + ArUco (proxima etapa)
+- avisos: "planner loop missed rate" (11x, mapa 4x maior; inofensivo)
+
 ## Teste de fisica do levantamento (escala reduzida, substituido pela secao acima)
 Resultado final (mu=0.5 garfo/palete, carga 2 kg solta): palete sobe 7.2 cm (garfo 10 cm - 2.7 cm de folga ate o tampo),
 escorregamento no transporte (re 0.5 m + giro 90 + frente 0.5 m) = 0.2 cm, carga nao cai, inclinacao max do robo 0.1 grau.
@@ -116,7 +145,7 @@ Motor DART: o robo nao andou (causa nao investigada). Mastro inclinado: mast_til
 Toda carga/palete em mundos futuros precisa de allow_auto_disable=false.
 
 
-## Armazem de testes + lidar - VERIFICADO
+## Armazem de testes + lidar (escala reduzida, substituido)
 
 **Lidar** (`lidar_link`, filho do `mast`): 360 raios, 10 Hz, 0.12-8.0 m, ruido 1 cm, a ~0.59 m do chao (topo do mastro).
 - Por que no alto: a carga levantada (topo ate ~0.50 m com garfo no maximo) e o carro do garfo nao bloqueiam a visao 360.
@@ -140,7 +169,7 @@ Toda carga/palete em mundos futuros precisa de allow_auto_disable=false.
 - fator de tempo real 1.00 (medido via /clock), scan 10 Hz
 - teste de levantamento repetido depois do lidar: escorregamento 0.3 cm, carga ficou (2a repeticao)
 
-## Atacarejo 20 x 15 m - VERIFICADO
+## Atacarejo 20 x 15 m (escala reduzida, substituido)
 
 Mundo principal da demonstracao: `worlds/market.world`, GERADO por `scripts/gen_market.py`
 (planta em `docs/img/market_plan.png`, gerada pelo mesmo script com `--png`).
@@ -161,7 +190,7 @@ Verificacao (`scripts/check_market.py`: compara cada raio do lidar com ray casti
 - 335 raios comparados, 100% dentro de 5 cm (mediana 0.6 cm, pior 3.4 cm), 0 faltando, 0 fantasmas
 - paletes/cargas parados: 1.1 mm; fator de tempo real 1.00 (/clock); controladores do garfo ativos
 
-## Mapa do atacarejo com SLAM - VERIFICADO
+## Mapa do atacarejo com SLAM (escala reduzida, substituido)
 
 Arquivos: `maps/market.pgm` + `maps/market.yaml` (5 cm/celula, 20.0 x 15.0 m).
 Comparacao com a planta: `docs/img/market_map_vs_plan.png`.
@@ -190,7 +219,7 @@ Resultado (2a tentativa):
 - cobertura: 91% do contorno visivel aparece no mapa (faltam faces pouco vistas, p.ex. atras dos caixas)
 - Limitacao: uma unica rodada; paletes nao aparecem no mapa (abaixo do lidar), como planejado.
 
-## Nav2 + AMCL no mapa salvo - VERIFICADO
+## Nav2 + AMCL no mapa salvo (escala reduzida, substituido)
 
 `ros2 launch forklift_bot nav.launch.py [gui:=false]` = sim + nav2_bringup (map_server + AMCL + navegacao).
 Parametros: `config/nav2_params.yaml`, GERADO por `scripts/gen_nav2_params.py` a partir do padrao do
@@ -219,7 +248,7 @@ Teste `scripts/eval_nav.py` (5 destinos da operacao, medidos contra a posicao re
   4 graus de rumo = ~3 cm na ponta do garfo). O encaixe precisa de sensor proprio (proxima etapa).
 - Limitacoes: uma rodada; sem janela; aviso "planner loop missed rate" (CPU), inofensivo.
 
-## Demo ao vivo com interface (Gazebo + RViz) - VERIFICADO
+## Demo ao vivo com interface (Gazebo + RViz) - VERIFICADO (numeros da escala reduzida; GPU continua valendo)
 
 `ros2 launch forklift_bot nav.launch.py` agora abre tambem o RViz (config padrao do Nav2, sim time);
 `rviz:=false` para testes sem janela. No RViz, "Nav2 Goal" manda a empilhadeira para o ponto clicado.

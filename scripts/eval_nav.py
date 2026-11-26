@@ -24,17 +24,27 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_market as gm  # noqa: E402
 
 PI = math.pi
-# (nome, x, y, yaw) no MUNDO. Poses de "pre-encaixe": robo parado de frente para o palete, garfos a ~15 cm.
+
+
+def _pre(target):
+    """Pose de pre-encaixe (robo de frente para o palete/vao, ponta do garfo a 15 cm), calculada pela planta."""
+    if target in gm.DROPS:
+        x, y, yaw = gm.SLOTS[gm.DROPS[target]]
+    else:
+        x, y, yaw = next(p[2:5] for p in gm.PALLETS if p[0] == target)
+    return gm.pre_pick(x, y, yaw)
+
+
+# (nome, x, y, yaw) no MUNDO: a operacao real (docas -> estoque -> salao) e volta para a base.
 GOALS = [
-    ('doca 1, frente do P1', -8.40, 6.10, PI),
-    ('estoque, frente do P3', -7.00, -1.80, -PI / 2),
-    ('ponta da gondola 2 (drop_2)', 2.20, -4.40, PI / 2),
-    ('estante leste, frente do P5', 8.35, 3.00, 0.0),
-    ('volta para a base', -5.00, 5.50, 0.0),
+    ('doca 1, frente do P1', *_pre('pallet_1')),
+    ('estoque, frente do P3', *_pre('pallet_3')),
+    ('salao, vao de entrega drop_2', *_pre('drop_2')),
+    ('salao, frente do P6', *_pre('pallet_6')),
+    ('corredor leste, vao drop_3', *_pre('drop_3')),
+    ('volta para a base', *gm.HOME),
 ]
 TIMEOUT = 300.0  # s simulados por destino
-FOOT = [(0.48, 0.18), (0.48, -0.18), (-0.31, -0.18), (-0.31, 0.18), (0.48, 0.0), (-0.31, 0.0),
-        (0.08, 0.18), (0.08, -0.18)]  # cantos + meios do contorno (frame do robo)
 
 
 def yaw_of(q):
@@ -45,31 +55,12 @@ def wrap(a):
     return (a + PI) % (2 * PI) - PI
 
 
-def rects():
-    out = []
-    for w in gm.WALLS:
-        x, y, sx, sy = gm.wall_rect(*w[1:])
-        out.append((w[0], x, y, x + sx, y + sy))
-    for n, x, y, sx, sy, h, m, _ in gm.BLOCKS:
-        out.append((n, x - sx / 2, y - sy / 2, x + sx / 2, y + sy / 2))
-    for p in gm.PALLETS:  # paletes tambem contam (o lidar nao os ve, mas o robo pode bater)
-        out.append((p[0], p[2] - 0.15, p[3] - 0.15, p[2] + 0.15, p[3] + 0.15))
-    return out
-
-
-R = rects()
+R = gm.obstacle_rects()   # paredes, estantes, pilares e PALETES (o lidar nao os ve, mas o robo pode bater)
 
 
 def clearance(x, y, yaw):
-    c, s = math.cos(yaw), math.sin(yaw)
-    best = (math.inf, '')
-    for fx, fy in FOOT:
-        px, py = x + c * fx - s * fy, y + s * fx + c * fy
-        for name, x0, y0, x1, y1 in R:
-            d = math.hypot(max(x0 - px, 0, px - x1), max(y0 - py, 0, py - y1))
-            if d < best[0]:
-                best = (d, name)
-    return best
+    """Menor distancia real entre o contorno do robo (vazio: -1.30..+1.46 x +-0.505) e qualquer obstaculo."""
+    return gm.footprint_clear(x, y, yaw, R)
 
 
 def main():
