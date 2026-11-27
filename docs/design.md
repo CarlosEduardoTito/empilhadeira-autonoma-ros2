@@ -223,6 +223,25 @@ Revalidado com o visual novo (a camera ve os garfos novos):
 - limitacao ja existente (nao causada pelo visual): com o garfo acima de ~1.38 m o carro passa pela altura da camera
   do mastro; hoje so se usa o garfo a 15 cm, mas guardar nas longarinas (1.45/2.95 m) vai exigir mudar a camera
 
+## Desempenho: solver ODE com 50 iteracoes - VERIFICADO
+
+Sintoma: simulacao lenta (RTF 0.67 com a interface; 0.5-0.6 com RViz + Nav2). Medido pelo /clock:
+
+| configuracao | 100 iteracoes | 50 iteracoes |
+|---|---|---|
+| mercado, sem interface | 0.83 | 0.98 |
+| mercado, com interface (gzclient) | 0.67 | 0.89 |
+| mundo de teste pequeno | 0.96 | - |
+
+- causa: a thread de fisica do gzserver saturava um nucleo (94%). Passo de 1 ms (1000 passos/s) x 100 iteracoes do
+  solver, com 6 paletes + 6 cargas sempre ativos (allow_auto_disable=false) e contato rigido. O detector ArUco pesa
+  pouco (0.83 -> 0.87 sem ele); a interface custa um nucleo e ~0.1-0.2 de RTF
+- mudanca: `<iters>` 100 -> 50 (padrao do Gazebo) em gen_market.py e gen_lift_test.py; passo de 1 ms mantido
+- revalidado com 50 iteracoes: elevacao 1000 kg (subiu 10.6 cm, escorregou 0.1 cm, inclinacao 0.0 graus) e 500 kg
+  (10.6 / 0.0 cm / 0.0 graus); encaixe 9/9 (empurrado 0.0 cm, guardar <= 0.8 / 0.6 cm / 0.5 graus)
+- nao retestado: SLAM e Nav2 (nao dependem do solver de contato dos paletes; refazer na missao completa)
+- o robo tambem anda devagar de proposito no encaixe (0.12 m/s, 0.06 no fim); acelerar re e giros fica para depois
+
 ## Teste de fisica do levantamento (escala reduzida, substituido pela secao acima)
 Resultado final (mu=0.5 garfo/palete, carga 2 kg solta): palete sobe 7.2 cm (garfo 10 cm - 2.7 cm de folga ate o tampo),
 escorregamento no transporte (re 0.5 m + giro 90 + frente 0.5 m) = 0.2 cm, carga nao cai, inclinacao max do robo 0.1 grau.

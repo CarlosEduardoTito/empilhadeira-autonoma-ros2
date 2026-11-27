@@ -5,7 +5,7 @@
     <physics type="ode">
       <max_step_size>0.001</max_step_size>
       <real_time_update_rate>1000</real_time_update_rate>
-      <ode><solver><iters>100</iters></solver></ode>
+      <ode><solver><iters>50</iters></solver></ode>
     </physics>
     <include><uri>model://sun</uri></include>
     <include><uri>model://ground_plane</uri></include>
