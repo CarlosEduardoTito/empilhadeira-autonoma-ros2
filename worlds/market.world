@@ -8,7 +8,21 @@
       <ode><solver><iters>50</iters></solver></ode>
     </physics>
     <include><uri>model://sun</uri></include>
-    <include><uri>model://ground_plane</uri></include>
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact>
+            <friction><ode><mu>100</mu><mu2>50</mu2></ode></friction></surface>
+        </collision>
+        <visual name="exterior"><pose>0 0 -0.02 0 0 0</pose><cast_shadows>false</cast_shadows>
+          <geometry><plane><normal>0 0 1</normal><size>120 120</size></plane></geometry>
+          <material><ambient>0.22 0.23 0.24 1</ambient><diffuse>0.25 0.26 0.27 1</diffuse></material></visual>
+        <visual name="floor"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/floor.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
     <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
       <ros><namespace>/gazebo</namespace></ros>
       <update_rate>20</update_rate>
@@ -1215,6 +1229,251 @@
         <visual name="label_row3_f1_b3_s1"><pose>15.6515 1.5 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/109</name></script></material><cast_shadows>false</cast_shadows></visual>
         <visual name="label_row3_f1_b4_s0"><pose>15.6515 2.9 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/110</name></script></material><cast_shadows>false</cast_shadows></visual>
         <visual name="label_row3_f1_b4_s1"><pose>15.6515 4.05 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/111</name></script></material><cast_shadows>false</cast_shadows></visual>
+      </link>
+    </model>
+    <scene>
+      <ambient>0.60 0.60 0.60 1</ambient>
+      <background>0.70 0.78 0.86 1</background>
+      <shadows>false</shadows>
+    </scene>
+    <model name="decor_goods">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>true</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/goods.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="decor_lines">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/lines.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="decor_walls">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/walls.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="decor_lamps">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/lamps.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="decor_checkouts">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>true</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/checkouts.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="dock_door_panel_1">
+      <static>true</static>
+      <pose>-19.884999999999998 11.0 1.7 0 0 0.0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/rollup.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="dock_leveler_1">
+      <static>true</static>
+      <pose>-19.58 11.0 0.005 0 0 0.0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/leveler.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="dock_door_panel_2">
+      <static>true</static>
+      <pose>-19.884999999999998 6.0 1.7 0 0 0.0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/rollup.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="dock_leveler_2">
+      <static>true</static>
+      <pose>-19.58 6.0 0.005 0 0 0.0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/leveler.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_banner">
+      <static>true</static>
+      <pose>4.0 14.88 4.6 0 0 -1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_banner.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_recebimento">
+      <static>true</static>
+      <pose>-6.119999999999999 13.0 4.4 0 0 3.141592653589793</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_recebimento.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_estoque">
+      <static>true</static>
+      <pose>-6.119999999999999 -10.0 4.4 0 0 3.141592653589793</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_estoque.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_salao">
+      <static>true</static>
+      <pose>-5.880000000000001 13.0 4.4 0 0 0.0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_salao.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_caixas">
+      <static>true</static>
+      <pose>7.25 -10.9 4.2 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_caixas.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_doca1">
+      <static>true</static>
+      <pose>-19.88 11.0 3.75 0 0 0.0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_doca1.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_doca2">
+      <static>true</static>
+      <pose>-19.88 6.0 3.75 0 0 0.0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_doca2.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_aisle0_0">
+      <static>true</static>
+      <pose>-3.4 -6.0 4.6 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_aisle0_0.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_aisle0_1">
+      <static>true</static>
+      <pose>-3.4 3.0 4.6 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_aisle0_1.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_aisle1_0">
+      <static>true</static>
+      <pose>3.95 -6.0 4.6 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_aisle1_0.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_aisle1_1">
+      <static>true</static>
+      <pose>3.95 3.0 4.6 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_aisle1_1.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_aisle2_0">
+      <static>true</static>
+      <pose>10.95 -6.0 4.6 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_aisle2_0.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_aisle2_1">
+      <static>true</static>
+      <pose>10.95 3.0 4.6 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_aisle2_1.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_aisle3_0">
+      <static>true</static>
+      <pose>17.85 -6.0 4.6 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_aisle3_0.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_aisle3_1">
+      <static>true</static>
+      <pose>17.85 3.0 4.6 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_aisle3_1.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_caixa1">
+      <static>true</static>
+      <pose>1.0 -11.9 2.62 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_caixa1.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_caixa2">
+      <static>true</static>
+      <pose>3.5 -11.9 2.62 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_caixa2.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_caixa3">
+      <static>true</static>
+      <pose>6.0 -11.9 2.62 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_caixa3.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_caixa4">
+      <static>true</static>
+      <pose>8.5 -11.9 2.62 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_caixa4.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_caixa5">
+      <static>true</static>
+      <pose>11.0 -11.9 2.62 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_caixa5.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_caixa6">
+      <static>true</static>
+      <pose>13.5 -11.9 2.62 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_caixa6.dae</uri></mesh></geometry></visual>
       </link>
     </model>
   </world>

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Gera worlds/market.world: atacarejo 40 x 30 m em tamanho real (recebimento, estoque, salao de vendas).
 
-Uso: python3 gen_market.py [saida.world] [--png planta.png] [--check] [--sem-aruco-paletes]
+Uso: python3 gen_market.py [saida.world] [--png planta.png] [--check] [--sem-aruco-paletes] [--sem-decor]
+(--sem-decor: sem a camada visual de gen_decor.py -- piso, produtos, placas, caixas, pessoas; so visual)
 (--sem-aruco-paletes: paletes sem marcador na carga, para pegar pelo detector de ML -> market_ml.world)
 Edite as listas/constantes abaixo (nao o .world). Metros, origem no centro; x para leste, y para norte.
 
@@ -180,7 +181,7 @@ def box_model(name, x, y, z, sx, sy, sz, material, collision=True):
     </model>"""
 
 
-def write_world(out, pallet_markers=True):
+def write_world(out, pallet_markers=True, decor=True):
     body = ''
     for n, *w in WALLS:
         x, y, sx, sy = wall_rect(*w)
@@ -199,6 +200,12 @@ def write_world(out, pallet_markers=True):
       <link name="link">{plates}
       </link>
     </model>"""
+    ground, extra = '\n    <include><uri>model://ground_plane</uri></include>', ''
+    if decor:   # camada so visual (sem colisao): ver gen_decor.py
+        import gen_decor
+        ground, extra, summary = gen_decor.build(sys.modules[__name__])
+        print(summary)
+    body += extra
     world = f"""<?xml version="1.0"?>
 <!-- GERADO por scripts/gen_market.py -- edite o script, nao este arquivo -->
 <sdf version="1.6">
@@ -208,8 +215,7 @@ def write_world(out, pallet_markers=True):
       <real_time_update_rate>1000</real_time_update_rate>
       <ode><solver><iters>50</iters></solver></ode>
     </physics>
-    <include><uri>model://sun</uri></include>
-    <include><uri>model://ground_plane</uri></include>
+    <include><uri>model://sun</uri></include>{ground}
     <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
       <ros><namespace>/gazebo</namespace></ros>
       <update_rate>20</update_rate>
@@ -397,8 +403,9 @@ def main():
         del args[i:i + 2]
     do_check = '--check' in args
     markers = '--sem-aruco-paletes' not in args
-    args = [a for a in args if a not in ('--check', '--sem-aruco-paletes')]
-    write_world(args[0] if args else 'market.world', markers)
+    decor = '--sem-decor' not in args
+    args = [a for a in args if a not in ('--check', '--sem-aruco-paletes', '--sem-decor')]
+    write_world(args[0] if args else 'market.world', markers, decor)
     if png:
         write_png(png)
     if do_check:

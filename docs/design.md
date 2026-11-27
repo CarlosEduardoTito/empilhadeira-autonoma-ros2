@@ -368,6 +368,69 @@ com face valida nas poses que falhavam, e 9/9 (quadros sem TF: 7 no eval_docking
   entrada (+-x) do palete PBR 1.2 x 1.0 m; so palete apoiado no chao (a pose cruza os raios com z = 0 e z = 14 cm;
   palete num nivel elevado da estante precisaria da altura do nivel); guardar continua dependendo da etiqueta ArUco da longarina.
 
+## Visual do atacarejo (so visual) e testes em paralelo - VERIFICADO
+
+O mundo era caixas cinzas. `scripts/gen_decor.py` (chamado pelo `gen_market.py`; `--sem-decor` gera o mundo antigo
+byte a byte) acrescenta uma camada SO VISUAL, sem colisao: piso de concreto polido (textura gerada), faixas
+amarelas dos corredores e faixa de pedestres, paredes pintadas, produtos nas estantes por setor (niveis de 1.5 e
+3.0 m em todos os vaos, recuados 10 cm para a etiqueta ArUco ficar na frente; no chao so nos vaos que a missao e o
+`eval_docking` nao usam), placas com texto (corredores, CAIXAS, ATACAREJO, RECEBIMENTO, ESTOQUE, DOCA 1/2),
+caixas de supermercado com operadores e clientes, portas de enrolar e niveladoras nas docas, luminarias.
+~103 mil triangulos em `meshes/market/` (malhas COLLADA geradas com as primitivas do `gen_meshes.py`; texturas com
+PIL). Fotos: `docs/img/market_*.jpg` (`scripts/snap_views.py` poe uma camera no mundo e fotografa pontos fixos).
+
+Por que nada muda na navegacao: o lidar e do tipo `ray` (usa a COLISAO, nao o visual). Conferido: de lado no
+corredor de bebidas ele mede 3.5 m (painel do fundo), nao os ~2.3 m dos produtos. O chao virou um modelo proprio
+com a mesma colisao e atrito do `ground_plane` (mu 100 / mu2 50).
+
+Problema achado: **sombras derrubavam o AMCL.** Com `<shadows>true</shadows>` a missao por ML ficou 0/3: o AMCL
+parou de publicar `map -> odom` por volta de 40 s simulados e o Nav2 ficou sem localizacao (o robo andou 18 m e
+parou). Bissecao com simulacoes em paralelo:
+
+| variante | AMCL |
+|---|---|
+| mundo sem decoracao, missao ML | 3/3, saudavel |
+| decorado com sombras, missao ArUco (sem o detector) | parou (o detector de ML nao era a causa) |
+| decorado sem sombras, missao ML | saudavel |
+
+Com sombras a camera do robo renderiza o mapa de sombras dos ~100 mil triangulos a cada quadro; o `gzserver`
+engasga e a odometria/TF chega com buracos (o detector de ML tambem perdia TF so nesse mundo; o filtro de mensagens
+do AMCL descartava scans "anteriores a todo o cache de TF"). Correcao: `<shadows>false</shadows>` e luz ambiente
+0.60. Dentro do galpao a diferenca visual e minima.
+
+Testes em paralelo (`eval_docking` com `DOCK_SCENARIOS` / `DOCK_JSON` + `dock_merge.py`): cada simulacao roda
+isolada (porta do Gazebo `GAZEBO_MASTER_URI` e `ROS_DOMAIN_ID` proprios, encerrada so pela propria sessao). O
+passo de fisica de 1 ms (validado no levantamento) deixa cada simulacao em ~1x tempo real usando 1 nucleo; com 12
+nucleos o ganho vem de rodar varias juntas. Memoria medida: gzserver ~1 GB, detector de ML ~1.6 GB (WSL com 7.9 GB).
+
+Revalidacao no mundo decorado (sem sombras):
+
+| teste | resultado |
+|---|---|
+| detector de ML nos paletes originais (300 imagens novas) | 209/209 faces; pose p95 <= 0.9 cm e <= 1.6 graus ate 6 m |
+| `eval_docking` por ML (3 simulacoes em paralelo) | 9/9; palete x garfos <= 0.8 cm; guardar <= 0.9 / 1.1 cm |
+| `eval_docking` por ArUco (3 em paralelo) | 9/9; palete x garfos <= 0.6 cm; guardar <= 0.7 / 1.2 cm |
+| missao por ML (sozinha) | 3/3 + base; Nav2 7/7, 203 m; palete x garfos <= 0.1 cm; guardar <= 0.4 cm; 12.4 min |
+| missao por ArUco (sozinha) | 3/3 + base; Nav2 7/7; palete x garfos <= 0.3 cm; guardar <= 0.2 cm; 12.7 min |
+| RTF sem interface | 0.98 (ArUco), 0.93 (com o detector); camera do garfo 7.3 Hz (era 9.6) |
+| bateria: 18 encaixes + 2 missoes | 36 min com `par_tests.sh` (sequencial ~75 min) |
+
+Os detectores (ArUco e ML) tambem enxergam os paletes de decoracao: os das prateleiras de 1.5 m viram "faces" de
+>4 m a 10 m quando projetadas no chao e o filtro de largura (1.00 +- 0.15 m) descarta; os de 3.0 m ficam acima da
+camera (raio nao cruza o chao); os do chao de vaos vizinhos estao a >= 1.15 m de lado e o encaixe escolhe a face
+mais perto do eixo do robo.
+
+- **AMCL fragil sob carga (aberto):** com 3 missoes em paralelo (ou com sombras) o AMCL do Humble passa a descartar
+  scans ("anteriores a todo o cache de TF") e, a partir de um ponto, para de vez de publicar `map -> odom`; o lidar e
+  a odometria continuam chegando em dia e o processo nao cai (uma thread do container fica em ~75% de CPU). Causa
+  exata nao encontrada (sem gdb/perf no WSL). Mitigacao: `par_tests.sh` roda no maximo 1 missao por vez. No robo
+  real o computador e dedicado, mas um vigia que reinicializa a localizacao seria o proximo passo.
+- **1 batida no `drop_3` (aberto):** numa missao por ML rodando junto com 2 encaixes, o robo carregado passou ~4 m do
+  destino no corredor leste (4.2 m) e encostou num montante da `row3` (o erro do AMCL era < 10 cm antes da batida;
+  o laco de controle nao perdeu taxa). Nao se repetiu sozinho (3/3). Investigar exige registrar o `/plan`.
+- limitacoes: sem sombras; produtos e pessoas sao blocos simples (low-poly); o gerador de dataset do ML ainda nao
+  evita os vaos com produto no chao (`gen_decor.GROUND_FILLED`) -- retreinar no mundo decorado exige isso.
+
 ## Teste de fisica do levantamento (escala reduzida, substituido pela secao acima)
 Resultado final (mu=0.5 garfo/palete, carga 2 kg solta): palete sobe 7.2 cm (garfo 10 cm - 2.7 cm de folga ate o tampo),
 escorregamento no transporte (re 0.5 m + giro 90 + frente 0.5 m) = 0.2 cm, carga nao cai, inclinacao max do robo 0.1 grau.

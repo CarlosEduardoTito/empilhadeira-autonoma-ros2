@@ -6,7 +6,11 @@ Por cenario: robo posto (set_entity_state, SO no teste) na pose de aproximacao c
   pegar  : palete empurrado antes de levantar, quanto subiu, desalinhamento palete x garfos
   guardar: erro do palete em relacao ao centro do vao (lateral, profundidade, rumo), se ficou no chao
 Uso: com sim.launch.py rodando -> python3 eval_docking.py
+  DOCK_SCENARIOS=pallet_6,pallet_3  roda so esses paletes (para dividir o teste em simulacoes paralelas)
+  DOCK_JSON=saida.json              grava os resultados (juntar as partes: dock_merge.py a.json b.json ...)
+  PICK_SOURCE=ml                    pega pelo detector de ML em vez do ArUco da carga
 """
+import json
 import math
 import os
 import sys
@@ -26,6 +30,8 @@ import pallet_models as pm  # noqa: E402
 APPROACH_BACK = 1.0      # pose de aproximacao = pre-encaixe recuado 1 m (onde o Nav2 deixaria o robo)
 BACK_OUT = 2.2           # re apos pegar/guardar: eixo volta a ~2.6 m da face (da para girar carregado)
 SCENARIOS = [('pallet_6', 'row3_f0_b2_s1'), ('pallet_3', 'rackS_f0_b0_s1'), ('pallet_4', 'rackM_f1_b1_s0')]
+if os.environ.get('DOCK_SCENARIOS'):
+    SCENARIOS = [s for s in SCENARIOS if s[0] in os.environ['DOCK_SCENARIOS'].split(',')]
 ERRORS = [(0.0, 0.0), (0.15, 5.0), (-0.15, -5.0)]   # (lateral m, rumo graus[, lateral extra antes de guardar m])
 
 
@@ -137,6 +143,13 @@ def main():
             else:
                 print(f"[{name}] FALHOU: {row['erro']}", flush=True)
 
+    if os.environ.get('DOCK_JSON'):
+        with open(os.environ['DOCK_JSON'], 'w') as fh:
+            json.dump(results, fh)
+    summarize(results)
+
+
+def summarize(results):
     ok = [r for r in results if r['ok']]
     print('\n===== RESUMO =====')
     print(f'ciclos completos (pegar + guardar): {len(ok)}/{len(results)}')
