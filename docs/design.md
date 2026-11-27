@@ -187,7 +187,7 @@ Teste `scripts/eval_docking.py`: robo posto na aproximacao com erro proposital; 
 
 - 9/9 ciclos; palete no chao e carga em cima 9/9; folga do vao e 15 cm por lado, o erro maximo foi 0.8 cm
 - o palete sobe 10.5-10.6 cm (garfo 15 cm menos 4.5 cm de folga ate o tampo), como no teste de elevacao
-- limitacao: o desvio lateral foi so pela pose inicial; Nav2 + encaixe juntos sao testados na missao completa
+- limitacao: o desvio lateral foi so pela pose inicial; Nav2 + encaixe juntos sao testados na missao completa (ver secao "Missao completa")
 
 ## Visual de AGV industrial (malhas) - VERIFICADO
 
@@ -241,6 +241,64 @@ Sintoma: simulacao lenta (RTF 0.67 com a interface; 0.5-0.6 com RViz + Nav2). Me
   (10.6 / 0.0 cm / 0.0 graus); encaixe 9/9 (empurrado 0.0 cm, guardar <= 0.8 / 0.6 cm / 0.5 graus)
 - nao retestado: SLAM e Nav2 (nao dependem do solver de contato dos paletes; refazer na missao completa)
 - o robo tambem anda devagar de proposito no encaixe (0.12 m/s, 0.06 no fim); acelerar re e giros fica para depois
+
+## Missao completa: Nav2 + encaixe por ArUco - VERIFICADO
+
+`scripts/mission.py`: ordens "palete -> vao" de ponta a ponta. Por ordem: Nav2 ate a aproximacao do palete ->
+encaixe pela camera (pega, sobe 15 cm, re) -> Nav2 CARREGADO ate a aproximacao do vao -> encaixe pela etiqueta
+(guarda, re). No fim volta para a base. O robo usa so Nav2/AMCL, camera e odometria; a posicao real serve so
+para medir (folga real do contorno, erro do AMCL no mesmo instante da TF, trajetoria a 5 Hz em CSV).
+`python3 mission.py --check` confere tudo na planta antes (folgas, vao vazio, giro).
+
+Ordens do teste: P3 estoque junto a parede -> drop_2 (salao); P1 doca -> drop_1; P6 salao -> drop_3 (corredor leste).
+
+| rodada | ordens | Nav2 | chegada | AMCL pior | menor folga real | pegar (palete x garfos) | guardar (lateral / prof.) |
+|---|---|---|---|---|---|---|---|
+| A | 3/3 + base | 7/7, 203 m | <= 11 cm | 19.8 cm | 23 cm | <= 0.4 cm, empurrado 0.0 | <= 0.3 / 0.7 cm |
+| B | 3/3 + base | 7/7, 203 m | <= 13 cm | 18.4 cm | 26 cm | <= 0.1 cm, empurrado 0.0 | <= 0.2 / 0.7 cm |
+
+Tempo: ~12.7 min simulados por missao (3 ordens + volta); RTF ~0.95 com Nav2 + camera, sem interface.
+
+Problemas achados pela missao (os testes isolados nao pegavam) e correcoes:
+
+1. **Carga deslizando sozinha sobre o palete** (ate 4.6 cm em 5 min parada; 2.9 cm mesmo com 100 iteracoes). O ArUco
+   fica na carga, entao o robo alinhava com a carga e nao com o palete: desalinhamento de 3.2 e 6.5 cm na pegada,
+   e um palete "empurrado" sem ninguem encostar. Correcao: palete + carga = um corpo (carga envolta em filme
+   stretch), `pallet_models.pallet(..., load_mass, material, marker_id)`; a elevacao continua por fisica. Deriva
+   parada: < 0.3 mm em 5 min. Revalidado: elevacao 1000/500 kg (10.6 cm, escorregou 0.0, inclinacao 0.0),
+   ArUco 30/30 (lateral <= 0.9 cm), encaixe 9/9 (palete x garfos <= 0.5 cm, guardar <= 0.7 cm).
+2. **Vaos de estante livres no mapa.** O lidar (2.1 m) passa entre as longarinas (1.45 e 2.95 m): no mapa a estante
+   e so montantes + painel central. Numa rodada o Nav2 passou por dentro da gondola 1 e o robo encalhou no painel.
+   Correcao: `scripts/gen_keepout.py` gera `maps/keepout.{pgm,yaml}` (vaos e docas, margem 5 cm, mesma grade do
+   mapa) e os costmaps a leem como uma segunda StaticLayer ANTES da inflacao (vira "parede" inflada). O mapa do
+   AMCL continua o do SLAM. Duas armadilhas do Nav2 Humble:
+   - o KeepoutFilter roda depois da inflacao: a area nao e inflada e o planejador cola o caminho na borda;
+   - StaticLayer sobrescreve todas as celulas, inclusive as livres: a mascara APAGOU as paredes do costmap e o
+     robo foi planejado contra a divisoria (bateu, as rodas patinaram e o AMCL seguiu a odometria ate 15 m de erro).
+     `use_maximum: true` resolve, mas e parametro do COSTMAP (dentro da camada e ignorado). Conferido sondando o
+     costmap: paredes 100, vaos 100, corredores livres.
+3. **Giro perto da parede.** A aproximacao fixa (1 m) deixava o robo carregado girando a 5 cm da parede no corredor
+   leste (4.2 m). Agora a aproximacao (0.3-1.6 m) e a re (1.6-3.0 m) sao escolhidas por alvo para o circulo de giro
+   (1.49 m vazio / 1.70 m carregado) ter >= 15 cm de folga contra paredes, montantes e vaos (aviso abaixo disso;
+   o P3 junto a parede oeste fica em 10 cm pelo circulo de 360 graus, 21-55 cm medidos). Folga minima: 5 -> 25 cm.
+4. **Laco do encaixe** girava a cada mensagem recebida: com mais inscricoes no no, publicava /cmd_vel a centenas de
+   Hz e a odometria ficava atrasada na fila. Agora roda a 50 Hz fixos processando toda a fila entre comandos.
+5. Medida do AMCL: comparar a TF mais recente com a posicao real mais recente dava ate 1 m de "erro" (a TF pode ter
+   ~1 s de atraso). Agora compara com a posicao real do mesmo instante.
+6. **Guardar com o robo chegando 16-17 cm fora da linha** (tolerancia do Nav2 10 cm + AMCL): erro de 7 e 13 cm no vao.
+   O registro do encaixe mostrou a causa: a lei w = -1.6*rumo - 8*e manda virar ~5x o erro lateral (43 graus para
+   17 cm), a etiqueta da longarina sai do quadro (camera +-34 graus), e a linha congela faltando 1.9 m na estimativa
+   de longe (15 deteccoes em vez de ~110). Correcao: rumo de referencia limitado a +-17 graus
+   (w = -1.6*(rumo - sat(-5*e))); com |e| < 6 cm a lei e a mesma de antes. Estresse (`eval_docking` com erro
+   proposital de +-17/20 cm tambem antes de guardar), P6 e P4, 8 ciclos:
+
+   | | antes | rumo limitado |
+   |---|---|---|
+   | guardar com 17 cm de erro inicial | 10.6 cm (linha congelou faltando 1.90 m, 15 deteccoes) | <= 0.5 cm (congela faltando 0.70 m, 106-119 deteccoes) |
+   | pegar com 20 cm de erro inicial | -0.2 cm (rumo ate 37 graus) | <= 0.5 cm (rumo ate 17 graus) |
+
+- limitacoes: so ordens no nivel do chao (garfo a 15 cm); o carro passa pela camera com o garfo acima de ~1.38 m;
+  paletes no chao continuam invisiveis ao lidar (a mascara cobre vaos e docas, nao um palete largado no corredor)
 
 ## Teste de fisica do levantamento (escala reduzida, substituido pela secao acima)
 Resultado final (mu=0.5 garfo/palete, carga 2 kg solta): palete sobe 7.2 cm (garfo 10 cm - 2.7 cm de folga ate o tampo),

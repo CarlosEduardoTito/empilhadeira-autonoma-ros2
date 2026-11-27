@@ -1,0 +1,402 @@
+#!/usr/bin/env python3
+"""Missao completa: ordens "palete A -> vao B" com Nav2 + encaixe por ArUco, medidas contra a posicao real.
+
+Por ordem:
+  1. Nav2 ate a pose de aproximacao do palete (pre-encaixe recuado 1 m)
+  2. encaixe pela camera: pega (garfo 15 cm) e da re 2.2 m          (docking.Docker)
+  3. Nav2 CARREGADO ate a aproximacao do vao de destino
+  4. encaixe pela etiqueta da longarina: guarda e da re 2.2 m
+No fim volta para a base. O robo usa SO Nav2/AMCL, camera e odometria; a posicao real (/ground_truth,
+/gazebo/get_entity_state) serve SO para medir.
+
+Uso: com nav.launch.py rodando -> python3 mission.py
+     python3 mission.py --check    (so confere as poses de aproximacao na planta, sem ROS)
+"""
+import math
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_market as gm  # noqa: E402
+import pallet_models as pm  # noqa: E402
+
+# Aproximacao = pre-encaixe recuado ~1 m (o encaixe corrige o erro do Nav2 nesse trecho) e re depois de
+# pegar/guardar ~2.2 m. Os dois pontos sao escolhidos POR ALVO: o robo gira no lugar ali (Nav2), entao o circulo de
+# giro (1.49 m vazio, 1.70 m carregado) precisa de folga. Com 1 m fixo, no corredor leste (4.2 m) a frente do
+# palete passou a 5 cm da parede girando. Preferencia: o mais perto do nominal com folga >= SPIN_MARGIN.
+APPROACH_BACKS = [1.0, 0.9, 1.1, 0.8, 1.2, 0.7, 1.3, 0.6, 1.4, 0.5, 1.5, 0.4, 1.6, 0.3]
+BACK_OUTS = [2.2, 2.0, 2.4, 1.8, 2.6, 1.6, 2.8, 3.0]
+SPIN_MARGIN = 0.15
+LOADED_CX = 0.36 + 0.03 + 0.60   # eixo -> centro do palete no fim do encaixe (pegar e guardar), ver docking.py
+NAV_TIMEOUT = 400.0       # s simulados por trecho do Nav2
+ORDERS = [('pallet_3', 'drop_2'),   # estoque junto a parede -> salao
+          ('pallet_1', 'drop_1'),   # doca de recebimento -> salao
+          ('pallet_6', 'drop_3')]   # salao -> corredor leste
+LOADED_FRONT = 0.36 + 0.03 + pm.PALLET_X   # frente do palete carregado (frame do eixo dianteiro)
+PALLET_NAMES = [p[0] for p in gm.PALLETS]
+
+
+def wrap(a):
+    return (a + math.pi) % (2 * math.pi) - math.pi
+
+
+def yaw_of(q):
+    return math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
+
+
+def slot_of(dest):
+    sn = gm.DROPS.get(dest, dest)
+    return sn, gm.SLOTS[sn]
+
+
+_SPIN_RECTS = None
+
+
+def spin_rects():
+    """Obstaculos para o circulo de giro: paredes, montantes, balcoes + vaos de estante e docas (paletes ficam neles)."""
+    global _SPIN_RECTS
+    if _SPIN_RECTS is None:
+        import gen_keepout as gk
+        _SPIN_RECTS = gm.obstacle_rects(skip=PALLET_NAMES) + gk.keepout_rects()
+    return _SPIN_RECTS
+
+
+def spot(x, y, ay, ks, radius):
+    """Ponto do eixo a k m do centro do alvo (de frente para ele) onde o robo consegue girar: (k, folga)."""
+    best = None
+    for k in ks:
+        c = gm.circle_clear(x - k * math.cos(ay), y - k * math.sin(ay), radius, spin_rects())[0]
+        if c >= SPIN_MARGIN:
+            return k, c
+        if best is None or c > best[1]:
+            best = (k, c)
+    return best
+
+
+def approach(x, y, yaw, loaded=False, info=False):
+    """Pose de aproximacao (eixo, rumo para o alvo) para o Nav2; vazio p/ pegar, carregado p/ guardar."""
+    px, py, ay = gm.pre_pick(x, y, yaw)
+    k0 = math.hypot(px - x, py - y)
+    k, c = spot(x, y, ay, [k0 + b for b in APPROACH_BACKS], gm.R_LOADED if loaded else gm.R_EMPTY)
+    pose = (x - k * math.cos(ay), y - k * math.sin(ay), ay)
+    return (pose, k - k0, c) if info else pose
+
+
+def backout(x, y, yaw, loaded, info=False):
+    """Distancia de re depois do encaixe (pegar: sai carregado; guardar: sai vazio)."""
+    ay = gm.pre_pick(x, y, yaw)[2]
+    k, c = spot(x, y, ay, [LOADED_CX + b for b in BACK_OUTS], gm.R_LOADED if loaded else gm.R_EMPTY)
+    return (k - LOADED_CX, c) if info else k - LOADED_CX
+
+
+def clear(x, y, yaw, rects, front):
+    """Menor distancia entre o contorno do robo (frente = garfos ou palete carregado) e os obstaculos."""
+    c, s = math.cos(yaw), math.sin(yaw)
+    xr, hw = gm.FOOT[0], gm.FOOT[2]
+    pts = [(xr + (front - xr) * i / 28, sy * hw) for i in range(29) for sy in (1, -1)]
+    pts += [(fx, -hw + 2 * hw * i / 10) for i in range(11) for fx in (xr, front)]
+    best = (math.inf, '')
+    for fx, fy in pts:
+        px, py = x + c * fx - s * fy, y + s * fx + c * fy
+        for r in rects:
+            d = gm.dist_rect(px, py, r)
+            if d < best[0]:
+                best = (d, r[0])
+    return best
+
+
+def pallet_rect(name, x, y, yaw):
+    hx, hy = (pm.PALLET_X / 2, pm.PALLET_Y / 2) if abs(math.sin(yaw)) < 0.5 else (pm.PALLET_Y / 2, pm.PALLET_X / 2)
+    return (name, x - hx, y - hy, x + hx, y + hy)
+
+
+def check():
+    """Na planta: aproximacoes livres (vazia p/ pegar, carregada p/ guardar) e vaos de destino vazios."""
+    static = gm.obstacle_rects(skip=PALLET_NAMES)
+    where = {p[0]: p[2:5] for p in gm.PALLETS}
+    ok = True
+    for pallet, dest in ORDERS:
+        sn, (sx, sy, syaw) = slot_of(dest)
+        others = [pallet_rect(p, *where[p]) for p in where if p != pallet]
+        a1, b1, g1 = approach(*where[pallet], loaded=False, info=True)
+        d1, w1 = clear(*a1, static + others + [pallet_rect(pallet, *where[pallet])], gm.FOOT[1])
+        r1, gr1 = backout(*where[pallet], loaded=True, info=True)
+        a2, b2, g2 = approach(sx, sy, syaw, loaded=True, info=True)
+        d2, w2 = clear(*a2, static + others, LOADED_FRONT)
+        r2, gr2 = backout(sx, sy, syaw, loaded=False, info=True)
+        busy = [p for p in where if math.dist(where[p][:2], (sx, sy)) < 0.5]
+        print(f'{pallet} -> {dest} ({sn}): vao {"OCUPADO por " + busy[0] if busy else "vazio"}\n'
+              f'   pegar  : aproximacao +{b1:.1f} m (contorno {d1 * 100:.0f} cm de {w1}; giro vazio {g1 * 100:.0f} cm) | '
+              f're {r1:.1f} m (giro carregado {gr1 * 100:.0f} cm)\n'
+              f'   guardar: aproximacao +{b2:.1f} m (contorno {d2 * 100:.0f} cm de {w2}; giro carregado {g2 * 100:.0f} cm) | '
+              f're {r2:.1f} m (giro vazio {gr2 * 100:.0f} cm)')
+        # circulo de giro = giro de 360 graus (conservador: o Nav2 gira no maximo 180). Abaixo da meta so avisa;
+        # abaixo do footprint_padding do Nav2 (5 cm) reprova.
+        g = min(g1, gr1, g2, gr2)
+        if g < SPIN_MARGIN:
+            print(f'   AVISO: folga de giro {g * 100:.0f} cm < meta {SPIN_MARGIN * 100:.0f} cm')
+        ok &= d1 > 0.10 and d2 > 0.10 and not busy and g >= 0.05
+        where[pallet] = (sx, sy, syaw)
+    hx, hy, hyaw = gm.HOME
+    print(f'base: folga {clear(hx, hy, hyaw, static + [pallet_rect(p, *where[p]) for p in where], gm.FOOT[1])[0] * 100:.0f} cm')
+    print('CHECK OK' if ok else 'CHECK FALHOU')
+    return ok
+
+
+def main():
+    import rclpy
+    import tf2_ros
+    from gazebo_msgs.srv import GetEntityState
+    from geometry_msgs.msg import Quaternion
+    from nav2_msgs.action import NavigateToPose
+    from nav_msgs.msg import Odometry
+    from rclpy.action import ActionClient
+    import docking as dk
+
+    rclpy.init()
+    n = rclpy.create_node('mission', parameter_overrides=[rclpy.parameter.Parameter('use_sim_time', value=True)])
+    st = {'gt': None, 'len': 0.0, 'last': None, 'clear': None, 'rects': None, 'front': gm.FOOT[1]}
+
+    def on_gt(m):
+        p = m.pose.pose.position
+        if st['last']:
+            st['len'] += math.hypot(p.x - st['last'][0], p.y - st['last'][1])
+        st['last'] = (p.x, p.y)
+        st['gt'] = m.pose.pose
+        st['hist'] = (st.get('hist', []) + [(m.header.stamp.sec + m.header.stamp.nanosec * 1e-9, p.x, p.y,
+                                              yaw_of(m.pose.pose.orientation))])[-400:]
+        if st['rects'] is not None:
+            d = clear(p.x, p.y, yaw_of(m.pose.pose.orientation), st['rects'], st['front'])
+            if st['clear'] is None or d[0] < st['clear'][0]:
+                st['clear'] = (d[0], d[1], (round(p.x, 1), round(p.y, 1)))
+
+    n.create_subscription(Odometry, '/ground_truth', on_gt, 10)
+    from geometry_msgs.msg import Twist
+    n.create_subscription(Twist, '/cmd_vel', lambda m: st.__setitem__('cmd', (m.linear.x, m.angular.z)), 10)
+    trace_dir = os.environ.get('MISSION_TRACE', os.path.expanduser('~/forklift_out/trace'))
+    os.makedirs(trace_dir, exist_ok=True)
+    buf = tf2_ros.Buffer()
+    tfl = tf2_ros.TransformListener(buf, n)  # noqa: F841
+    ac = ActionClient(n, NavigateToPose, 'navigate_to_pose')
+    cli = n.create_client(GetEntityState, '/gazebo/get_entity_state')
+    d = dk.Docker(n)
+    hx, hy, hyaw = gm.HOME
+    ch, sh = math.cos(hyaw), math.sin(hyaw)
+
+    def now():
+        return n.get_clock().now().nanoseconds * 1e-9
+
+    def entity(name):
+        fut = cli.call_async(GetEntityState.Request(name=name, reference_frame='world'))
+        rclpy.spin_until_future_complete(n, fut, timeout_sec=5)
+        p = fut.result().state.pose
+        return p.position.x, p.position.y, p.position.z, yaw_of(p.orientation)
+
+    def robot_frame(px, py):
+        g = st['gt']
+        gx, gy, gyaw = g.position.x, g.position.y, yaw_of(g.orientation)
+        c, s = math.cos(gyaw), math.sin(gyaw)
+        return c * (px - gx) + s * (py - gy), -s * (px - gx) + c * (py - gy), gyaw
+
+    def gt_pose():
+        g = st['gt']
+        return g.position.x, g.position.y, yaw_of(g.orientation)
+
+    def diag(tag, r, gt0, cx, cy):
+        """O que da para afirmar sobre o encaixe sem misturar referenciais: quanto a linha da camera mudou
+        entre a 1a medida (parado, de longe) e a ultima, e quanto o robo terminou fora dela (odometria).
+        (Separar 'erro da linha' de 'deriva da odometria' exigiria o instante de cada atualizacao da linha.)"""
+        lx0, ly0, _ = r['line0']
+        lx, ly, lh = r['line']
+        moved = -(lx0 - lx) * math.sin(lh) + (ly0 - ly) * math.cos(lh)
+        fz = r.get('congelou_falta')
+        print(f"  [diag {tag}] linha da camera mudou {moved * 100:+.1f} cm desde a 1a medida | rumo max "
+              f"{r.get('rumo_max', 0):.0f} graus | linha congelou faltando {('%.2f m' % fz) if fz is not None else '-'} | "
+              f"robo x linha no fim (odometria) {r['e_lat'] * 100:+.1f} cm", flush=True)
+        with open(os.path.join(trace_dir, f'{len(os.listdir(trace_dir)):02d}_encaixe_{tag}.csv'), 'w') as fh:
+            fh.write('t,falta,e_lat,rumo_graus,congelada,marcador_visto\n' +
+                     '\n'.join(','.join(map(str, row)) for row in r.get('log', [])) + '\n')
+        return {'linha_mudou_cm': moved * 100, 'e_lat_cm': r['e_lat'] * 100, 'congelou_falta': fz,
+                'rumo_max': r.get('rumo_max')}
+
+    def amcl_error():
+        try:
+            tr = buf.lookup_transform('map', 'base_footprint', rclpy.time.Time())
+        except tf2_ros.TransformException:
+            return None
+        stamp = tr.header.stamp.sec + tr.header.stamp.nanosec * 1e-9
+        tr = tr.transform
+        ex = hx + ch * tr.translation.x - sh * tr.translation.y
+        ey = hy + sh * tr.translation.x + ch * tr.translation.y
+        # compara com a posicao real NO MESMO INSTANTE da TF (a TF mais recente pode ter ate ~1 s de atraso)
+        hist = st.get('hist') or []
+        if not hist:
+            return None
+        _, gx, gy, gyaw = min(hist, key=lambda h: abs(h[0] - stamp))
+        return (math.hypot(ex - gx, ey - gy), math.degrees(wrap(yaw_of(tr.rotation) + hyaw - gyaw)))
+
+    def nav(label, wx, wy, wyaw, carried=None):
+        """Um trecho do Nav2 ate (wx, wy, wyaw) no MUNDO; mede tempo, percurso, chegada, AMCL e folga real."""
+        static = gm.obstacle_rects(skip=PALLET_NAMES)
+        st['rects'] = static + [pallet_rect(p, *(lambda e: (e[0], e[1], e[3]))(entity(p))) for p in PALLET_NAMES if p != carried]
+        st['front'] = LOADED_FRONT if carried else gm.FOOT[1]
+        st['clear'], st['len'] = None, 0.0
+        g = NavigateToPose.Goal()
+        g.pose.header.frame_id = 'map'
+        dx, dy = wx - hx, wy - hy
+        g.pose.pose.position.x, g.pose.pose.position.y = ch * dx + sh * dy, -sh * dx + ch * dy
+        myaw = wrap(wyaw - hyaw)
+        g.pose.pose.orientation = Quaternion(z=math.sin(myaw / 2), w=math.cos(myaw / 2))
+        ts, worst = now(), 0.0
+        fut = ac.send_goal_async(g)
+        rclpy.spin_until_future_complete(n, fut, timeout_sec=10)
+        h = fut.result()
+        if h is None or not h.accepted:
+            st['rects'] = None
+            return {'ok': False, 'status': 'REJEITADO', 'label': label}
+        rf = h.get_result_async()
+        trace, t_tr = [], 0.0
+        while not rf.done() and now() - ts < NAV_TIMEOUT:
+            rclpy.spin_once(n, timeout_sec=0.05)
+            e = amcl_error()
+            if e and e[0] > worst:
+                worst = e[0]
+            if now() - t_tr >= 0.2:          # trajetoria: real x AMCL x comando, a 5 Hz
+                t_tr = now()
+                try:
+                    tf_ = buf.lookup_transform('map', 'base_footprint', rclpy.time.Time()).transform
+                    ax = hx + ch * tf_.translation.x - sh * tf_.translation.y
+                    ay = hy + sh * tf_.translation.x + ch * tf_.translation.y
+                    ayaw = yaw_of(tf_.rotation) + hyaw
+                except tf2_ros.TransformException:
+                    ax = ay = ayaw = float('nan')
+                gx, gy, gyaw = gt_pose()
+                c_ = st.get('cmd', (0.0, 0.0))
+                trace.append(f'{t_tr - ts:.1f},{gx:.3f},{gy:.3f},{gyaw:.3f},{ax:.3f},{ay:.3f},{ayaw:.3f},'
+                             f'{c_[0]:.3f},{c_[1]:.3f},{(e[0] if e else float("nan")):.3f}')
+        fname = os.path.join(trace_dir, f'{len(os.listdir(trace_dir)):02d}_{label.replace(" ", "_")}.csv')
+        with open(fname, 'w') as fh:
+            fh.write('t,gt_x,gt_y,gt_yaw,amcl_x,amcl_y,amcl_yaw,v,w,amcl_err\n' + '\n'.join(trace) + '\n')
+        if not rf.done():
+            h.cancel_goal_async()
+            status = 'TIMEOUT'
+        else:
+            status = {4: 'SUCESSO', 5: 'CANCELADO', 6: 'FALHOU'}.get(rf.result().status, str(rf.result().status))
+        d.spin(1.5)                       # deixa o suavizador de velocidade do Nav2 zerar antes do encaixe
+        st['rects'] = None
+        g_ = st['gt']
+        e = amcl_error()
+        lat = -(g_.position.x - wx) * math.sin(wyaw) + (g_.position.y - wy) * math.cos(wyaw)
+        r = {'ok': status == 'SUCESSO', 'status': status, 'label': label, 't': now() - ts, 'len': st['len'],
+             'chegada_cm': math.hypot(g_.position.x - wx, g_.position.y - wy) * 100, 'lat_cm': lat * 100,
+             'rumo': math.degrees(wrap(yaw_of(g_.orientation) - wyaw)), 'amcl_cm': e[0] * 100 if e else float('nan'),
+             'amcl_pior_cm': worst * 100, 'folga_cm': st['clear'][0] * 100 if st['clear'] else float('nan'),
+             'folga_com': st['clear'][1] if st['clear'] else ''}
+        print(f"  [Nav2] {label}: {status} em {r['t']:.0f} s, {r['len']:.1f} m | chegada {r['chegada_cm']:.0f} cm "
+              f"(lateral {r['lat_cm']:+.0f} cm, rumo {r['rumo']:+.1f} graus) | AMCL {r['amcl_cm']:.1f} cm "
+              f"(pior no trecho {r['amcl_pior_cm']:.1f}) | menor folga real {r['folga_cm']:.0f} cm ({r['folga_com']})",
+              flush=True)
+        return r
+
+    # ---------------- prontidao ----------------
+    t0 = time.time()
+    while st['gt'] is None or amcl_error() is None or not ac.server_is_ready() or not cli.service_is_ready():
+        rclpy.spin_once(n, timeout_sec=0.2)
+        if time.time() - t0 > 180:
+            raise SystemExit('nao ficou pronto (gt/amcl/nav2/gazebo)')
+    d.wait_ready()
+    start = {p: entity(p) for p in PALLET_NAMES}
+    print(f'pronto. AMCL inicial {amcl_error()[0] * 100:.1f} cm', flush=True)
+    t_mission = now()
+
+    results = []
+    for pallet, dest in ORDERS:
+        sn, (sx, sy, syaw) = slot_of(dest)
+        row = {'ordem': f'{pallet} -> {dest}', 'ok': False}
+        t_order = now()
+        print(f'\n=== ORDEM {pallet} -> {dest} ({sn}) ===', flush=True)
+        try:
+            # 1. ate o palete (pose planejada; o encaixe acha o palete pela camera)
+            px, py, _, pyaw = start[pallet]
+            row['nav1'] = nav(f'ate o {pallet}', *approach(px, py, pyaw, loaded=False))
+            if not row['nav1']['ok']:
+                raise dk.DockError('Nav2 nao chegou ao palete')
+            # 2. pegar
+            d.fork_to(0.0)
+            p0 = entity(pallet)
+            gt0 = gt_pose()
+            r = d.follow(gm.MARKER_ID[pallet], 'pick')
+            p1 = entity(pallet)
+            row['diag_pegar'] = diag('pegar', r, gt0, p0[0], p0[1])
+            d.fork_to(dk.LIFT_H)
+            p2 = entity(pallet)
+            fx, fy, gyaw = robot_frame(p2[0], p2[1])
+            row['pegar'] = {'empurrado_cm': math.dist(p0[:2], p1[:2]) * 100, 'subiu_cm': (p2[2] - p0[2]) * 100,
+                            'desalinhado_cm': fy * 100, 'ctrl': r}
+            print(f"  [pegar] empurrado {row['pegar']['empurrado_cm']:.1f} cm, subiu {row['pegar']['subiu_cm']:.1f} cm, "
+                  f"palete x garfos {fy * 100:+.1f} cm (encaixe comecou a {r['start']:.2f} m)", flush=True)
+            if row['pegar']['subiu_cm'] < 5:
+                raise dk.DockError('palete nao subiu')
+            d.drive_straight(-backout(px, py, pyaw, loaded=True), dk.V_DOCK)
+            rel0 = robot_frame(*entity(pallet)[:2])[:2]
+            # 3. carregado ate o vao
+            row['nav2'] = nav(f'carregado ate {dest}', *approach(sx, sy, syaw, loaded=True), carried=pallet)
+            rel1 = robot_frame(*entity(pallet)[:2])[:2]
+            row['escorregou_cm'] = math.dist(rel0, rel1) * 100
+            print(f"  [transporte] palete escorregou {row['escorregou_cm']:.1f} cm nos garfos", flush=True)
+            if not row['nav2']['ok']:
+                raise dk.DockError('Nav2 nao chegou ao vao')
+            # 4. guardar
+            gt0 = gt_pose()
+            r = d.follow(gm.MARKER_ID[sn], 'place')
+            row['diag_guardar'] = diag('guardar', r, gt0, sx, sy)
+            d.fork_to(0.0)
+            d.drive_straight(-backout(sx, sy, syaw, loaded=False), dk.V_DOCK)
+            p3 = entity(pallet)
+            c, s = math.cos(syaw), math.sin(syaw)
+            ex, ey = p3[0] - sx, p3[1] - sy
+            rumo = math.degrees(wrap(p3[3] - syaw))
+            row['guardar'] = {'prof_cm': (c * ex + s * ey) * 100, 'lat_cm': (-s * ex + c * ey) * 100,
+                              'rumo': min(abs(rumo), 180 - abs(rumo)), 'no_chao': abs(p3[2]) < 0.01, 'ctrl': r}
+            gq = row['guardar']
+            print(f"  [guardar] lateral {gq['lat_cm']:+.1f} cm, profundidade {gq['prof_cm']:+.1f} cm, rumo "
+                  f"{gq['rumo']:.1f} graus, no chao {'SIM' if gq['no_chao'] else 'NAO'}", flush=True)
+            row['ok'] = gq['no_chao'] and abs(gq['lat_cm']) < 15
+        except dk.DockError as e:
+            d.stop()
+            row['erro'] = str(e)
+            print(f'  FALHOU: {e}', flush=True)
+        row['palete'] = pallet
+        row['t'] = now() - t_order
+        print(f"  ordem {'CONCLUIDA' if row['ok'] else 'FALHOU'} em {row['t']:.0f} s simulados", flush=True)
+        results.append(row)
+
+    print('\n=== VOLTA PARA A BASE ===', flush=True)
+    home = nav('base', *gm.HOME)
+    t_total = now() - t_mission
+
+    end = {p: entity(p) for p in PALLET_NAMES}
+    moved = [p for p in PALLET_NAMES if p not in [r['palete'] for r in results]
+             and math.dist(start[p][:2], end[p][:2]) > 0.01]
+    navs = [r[k] for r in results for k in ('nav1', 'nav2') if k in r] + [home]
+    ok = [r for r in results if r['ok']]
+    print('\n===== RESUMO =====')
+    print(f'ordens concluidas: {len(ok)}/{len(results)} | volta a base: {home["status"]} | '
+          f'tempo total {t_total / 60:.1f} min simulados')
+    print(f"Nav2: {sum(v['ok'] for v in navs)}/{len(navs)} trechos, {sum(v.get('len', 0) for v in navs):.0f} m; "
+          f"chegada ate {max(v.get('chegada_cm', 0) for v in navs):.0f} cm; AMCL pior {max(v.get('amcl_pior_cm', 0) for v in navs):.1f} cm; "
+          f"menor folga real {min(v.get('folga_cm', math.inf) for v in navs):.0f} cm")
+    if ok:
+        print(f"pegar: empurrado ate {max(r['pegar']['empurrado_cm'] for r in ok):.1f} cm, palete x garfos ate "
+              f"{max(abs(r['pegar']['desalinhado_cm']) for r in ok):.1f} cm; escorregou no transporte ate "
+              f"{max(r['escorregou_cm'] for r in ok):.1f} cm")
+        print(f"guardar: lateral ate {max(abs(r['guardar']['lat_cm']) for r in ok):.1f} cm, profundidade ate "
+              f"{max(abs(r['guardar']['prof_cm']) for r in ok):.1f} cm, rumo ate {max(r['guardar']['rumo'] for r in ok):.1f} graus")
+    print('outros paletes empurrados (> 1 cm): ' + (', '.join(moved) or 'nenhum'))
+
+
+if __name__ == '__main__':
+    if '--check' in sys.argv:
+        sys.exit(0 if check() else 1)
+    main()

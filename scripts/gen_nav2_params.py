@@ -68,8 +68,19 @@ def patch(p):
         c['obstacle_layer'] = {'plugin': 'nav2_costmap_2d::ObstacleLayer', 'enabled': True,
                                'observation_sources': 'scan', 'scan': costmap_scan(rng)}
         c.pop('voxel_layer', None)
+        # vaos de estante e docas proibidos (o lidar nao ve as longarinas): ver gen_keepout.py. Camada estatica
+        # ANTES da inflacao, para ser inflada como parede (o KeepoutFilter do Humble roda depois e nao e inflado:
+        # o planejador colava o caminho na borda e o corpo do robo invadia a area)
+        c['keepout_layer'] = {'plugin': 'nav2_costmap_2d::StaticLayer', 'enabled': True,
+                              'map_topic': '/keepout_mask', 'map_subscribe_transient_local': True}
+        # use_maximum (nivel do COSTMAP no Humble; dentro da camada e ignorado): as camadas estaticas so SOMAM custo.
+        # Sem isso a mascara (quase toda livre) sobrescrevia as paredes do mapa e o robo foi planejado contra a divisoria.
+        c['use_maximum'] = True
     lc = p['local_costmap']['local_costmap']['ros__parameters']
-    lc.update({'width': 8, 'height': 8, 'plugins': ['obstacle_layer', 'inflation_layer']})  # lidar 2D: sem voxel
+    lc.update({'width': 8, 'height': 8,
+               'plugins': ['keepout_layer', 'obstacle_layer', 'inflation_layer']})  # lidar 2D: sem voxel
+    gc = p['global_costmap']['global_costmap']['ros__parameters']
+    gc['plugins'] = ['static_layer', 'keepout_layer', 'obstacle_layer', 'inflation_layer']
 
     p['planner_server']['ros__parameters']['GridBased'].update({'tolerance': 0.3})
 

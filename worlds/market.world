@@ -987,9 +987,9 @@
       <pose>-18.5 11.0 0 0 0 0.000000</pose>
       <link name="link">
         <inertial>
-          <pose>0 0 0.07 0 0 0</pose>
-          <mass>25.0</mass>
-          <inertia><ixx>2.1242</ixx><iyy>3.0408</iyy><izz>5.0833</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+          <pose>0 0 0.6172 0 0 0</pose>
+          <mass>625.0</mass>
+          <inertia><ixx>107.9418</ixx><iyy>130.4584</iyy><izz>122.7233</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
         </inertial>
         <collision name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
         <visual name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
@@ -999,20 +999,10 @@
         <visual name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
         <collision name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
         <visual name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
-      </link>
-    </model>
-    <model name="load_1">
-      <allow_auto_disable>false</allow_auto_disable>
-      <pose>-18.5 11.0 0.642 0 0 0.000000</pose>
-      <link name="link">
-        <inertial>
-          <mass>600</mass>
-          <inertia><ixx>98.0200</ixx><iyy>119.6200</iyy><izz>117.6400</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
-        </inertial>
-        <collision name="c"><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
-        <visual name="v"><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
-        <visual name="aruco_0"><pose>0.5914999999999999 0.0 0.0 0 0 0.000000</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/1</name></script></material><cast_shadows>false</cast_shadows></visual>
-        <visual name="aruco_1"><pose>-0.5914999999999999 0.0 0.0 0 0 3.141593</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/1</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <collision name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+        <visual name="aruco_0"><pose>0.5914999999999999 0.0 0.64 0 0 0.000000</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/1</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="aruco_1"><pose>-0.5914999999999999 0.0 0.64 0 0 3.141593</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/1</name></script></material><cast_shadows>false</cast_shadows></visual>
       </link>
     </model>
     <model name="pallet_2">
@@ -1020,9 +1010,9 @@
       <pose>-18.5 6.0 0 0 0 0.000000</pose>
       <link name="link">
         <inertial>
-          <pose>0 0 0.07 0 0 0</pose>
-          <mass>25.0</mass>
-          <inertia><ixx>2.1242</ixx><iyy>3.0408</iyy><izz>5.0833</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+          <pose>0 0 0.6100 0 0 0</pose>
+          <mass>475.0</mass>
+          <inertia><ixx>83.3342</ixx><iyy>100.4508</iyy><izz>93.3133</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
         </inertial>
         <collision name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
         <visual name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
@@ -1032,20 +1022,10 @@
         <visual name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
         <collision name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
         <visual name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
-      </link>
-    </model>
-    <model name="load_2">
-      <allow_auto_disable>false</allow_auto_disable>
-      <pose>-18.5 6.0 0.642 0 0 0.000000</pose>
-      <link name="link">
-        <inertial>
-          <mass>450</mass>
-          <inertia><ixx>73.5150</ixx><iyy>89.7150</iyy><izz>88.2300</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
-        </inertial>
-        <collision name="c"><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
-        <visual name="v"><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Purple</name></script></material></visual>
-        <visual name="aruco_0"><pose>0.5914999999999999 0.0 0.0 0 0 0.000000</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/2</name></script></material><cast_shadows>false</cast_shadows></visual>
-        <visual name="aruco_1"><pose>-0.5914999999999999 0.0 0.0 0 0 3.141593</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/2</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <collision name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Purple</name></script></material></visual>
+        <visual name="aruco_0"><pose>0.5914999999999999 0.0 0.64 0 0 0.000000</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/2</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="aruco_1"><pose>-0.5914999999999999 0.0 0.64 0 0 3.141593</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/2</name></script></material><cast_shadows>false</cast_shadows></visual>
       </link>
     </model>
     <model name="pallet_3">
@@ -1053,9 +1033,9 @@
       <pose>-18.1 -14.15 0 0 0 1.570796</pose>
       <link name="link">
         <inertial>
-          <pose>0 0 0.07 0 0 0</pose>
-          <mass>25.0</mass>
-          <inertia><ixx>2.1242</ixx><iyy>3.0408</iyy><izz>5.0833</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+          <pose>0 0 0.6227 0 0 0</pose>
+          <mass>825.0</mass>
+          <inertia><ixx>140.6939</ixx><iyy>170.4105</iyy><izz>161.9367</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
         </inertial>
         <collision name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
         <visual name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
@@ -1065,20 +1045,10 @@
         <visual name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
         <collision name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
         <visual name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
-      </link>
-    </model>
-    <model name="load_3">
-      <allow_auto_disable>false</allow_auto_disable>
-      <pose>-18.1 -14.15 0.642 0 0 1.570796</pose>
-      <link name="link">
-        <inertial>
-          <mass>800</mass>
-          <inertia><ixx>130.6933</ixx><iyy>159.4933</iyy><izz>156.8533</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
-        </inertial>
-        <collision name="c"><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
-        <visual name="v"><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
-        <visual name="aruco_0"><pose>0.5914999999999999 0.0 0.0 0 0 0.000000</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/3</name></script></material><cast_shadows>false</cast_shadows></visual>
-        <visual name="aruco_1"><pose>-0.5914999999999999 0.0 0.0 0 0 3.141593</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/3</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <collision name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+        <visual name="aruco_0"><pose>0.5914999999999999 0.0 0.64 0 0 0.000000</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/3</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="aruco_1"><pose>-0.5914999999999999 0.0 0.64 0 0 3.141593</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/3</name></script></material><cast_shadows>false</cast_shadows></visual>
       </link>
     </model>
     <model name="pallet_4">
@@ -1086,9 +1056,9 @@
       <pose>-14.4 -7.15 0 0 0 1.570796</pose>
       <link name="link">
         <inertial>
-          <pose>0 0 0.07 0 0 0</pose>
-          <mass>25.0</mass>
-          <inertia><ixx>2.1242</ixx><iyy>3.0408</iyy><izz>5.0833</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+          <pose>0 0 0.6020 0 0 0</pose>
+          <mass>375.0</mass>
+          <inertia><ixx>66.8835</ixx><iyy>80.4002</iyy><izz>73.7067</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
         </inertial>
         <collision name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
         <visual name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
@@ -1098,20 +1068,10 @@
         <visual name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
         <collision name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
         <visual name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
-      </link>
-    </model>
-    <model name="load_4">
-      <allow_auto_disable>false</allow_auto_disable>
-      <pose>-14.4 -7.15 0.642 0 0 1.570796</pose>
-      <link name="link">
-        <inertial>
-          <mass>350</mass>
-          <inertia><ixx>57.1783</ixx><iyy>69.7783</iyy><izz>68.6233</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
-        </inertial>
-        <collision name="c"><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
-        <visual name="v"><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Turquoise</name></script></material></visual>
-        <visual name="aruco_0"><pose>0.5914999999999999 0.0 0.0 0 0 0.000000</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/4</name></script></material><cast_shadows>false</cast_shadows></visual>
-        <visual name="aruco_1"><pose>-0.5914999999999999 0.0 0.0 0 0 3.141593</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/4</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <collision name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Turquoise</name></script></material></visual>
+        <visual name="aruco_0"><pose>0.5914999999999999 0.0 0.64 0 0 0.000000</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/4</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="aruco_1"><pose>-0.5914999999999999 0.0 0.64 0 0 3.141593</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/4</name></script></material><cast_shadows>false</cast_shadows></visual>
       </link>
     </model>
     <model name="pallet_5">
@@ -1119,9 +1079,9 @@
       <pose>-13.0 -1.45 0 0 0 1.570796</pose>
       <link name="link">
         <inertial>
-          <pose>0 0 0.07 0 0 0</pose>
-          <mass>25.0</mass>
-          <inertia><ixx>2.1242</ixx><iyy>3.0408</iyy><izz>5.0833</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+          <pose>0 0 0.6203 0 0 0</pose>
+          <mass>725.0</mass>
+          <inertia><ixx>124.3232</ixx><iyy>150.4399</iyy><izz>142.3300</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
         </inertial>
         <collision name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
         <visual name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
@@ -1131,20 +1091,10 @@
         <visual name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
         <collision name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
         <visual name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
-      </link>
-    </model>
-    <model name="load_5">
-      <allow_auto_disable>false</allow_auto_disable>
-      <pose>-13.0 -1.45 0.642 0 0 1.570796</pose>
-      <link name="link">
-        <inertial>
-          <mass>700</mass>
-          <inertia><ixx>114.3567</ixx><iyy>139.5567</iyy><izz>137.2467</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
-        </inertial>
-        <collision name="c"><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
-        <visual name="v"><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Green</name></script></material></visual>
-        <visual name="aruco_0"><pose>0.5914999999999999 0.0 0.0 0 0 0.000000</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/5</name></script></material><cast_shadows>false</cast_shadows></visual>
-        <visual name="aruco_1"><pose>-0.5914999999999999 0.0 0.0 0 0 3.141593</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/5</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <collision name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Green</name></script></material></visual>
+        <visual name="aruco_0"><pose>0.5914999999999999 0.0 0.64 0 0 0.000000</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/5</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="aruco_1"><pose>-0.5914999999999999 0.0 0.64 0 0 3.141593</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/5</name></script></material><cast_shadows>false</cast_shadows></visual>
       </link>
     </model>
     <model name="pallet_6">
@@ -1152,9 +1102,9 @@
       <pose>13.8 -2.2 0 0 0 0.000000</pose>
       <link name="link">
         <inertial>
-          <pose>0 0 0.07 0 0 0</pose>
-          <mass>25.0</mass>
-          <inertia><ixx>2.1242</ixx><iyy>3.0408</iyy><izz>5.0833</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+          <pose>0 0 0.6129 0 0 0</pose>
+          <mass>525.0</mass>
+          <inertia><ixx>91.5432</ixx><iyy>110.4599</iyy><izz>103.1167</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
         </inertial>
         <collision name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
         <visual name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
@@ -1164,20 +1114,10 @@
         <visual name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
         <collision name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
         <visual name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
-      </link>
-    </model>
-    <model name="load_6">
-      <allow_auto_disable>false</allow_auto_disable>
-      <pose>13.8 -2.2 0.642 0 0 0.000000</pose>
-      <link name="link">
-        <inertial>
-          <mass>500</mass>
-          <inertia><ixx>81.6833</ixx><iyy>99.6833</iyy><izz>98.0333</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
-        </inertial>
-        <collision name="c"><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
-        <visual name="v"><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
-        <visual name="aruco_0"><pose>0.5914999999999999 0.0 0.0 0 0 0.000000</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/6</name></script></material><cast_shadows>false</cast_shadows></visual>
-        <visual name="aruco_1"><pose>-0.5914999999999999 0.0 0.0 0 0 3.141593</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/6</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <collision name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+        <visual name="aruco_0"><pose>0.5914999999999999 0.0 0.64 0 0 0.000000</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/6</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="aruco_1"><pose>-0.5914999999999999 0.0 0.64 0 0 3.141593</pose><geometry><box><size>0.002 0.4 0.4</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/6</name></script></material><cast_shadows>false</cast_shadows></visual>
       </link>
     </model>
     <model name="rack_labels">

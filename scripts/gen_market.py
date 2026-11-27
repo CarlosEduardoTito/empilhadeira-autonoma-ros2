@@ -20,7 +20,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pallet_models import LABEL_SIDE, MAT, PALLET_X, PALLET_Y, aruco_plate, load, pallet  # noqa: E402
+from pallet_models import LABEL_SIDE, MAT, PALLET_X, PALLET_Y, aruco_plate, pallet  # noqa: E402
 
 XMAX, YMAX = 20.0, 15.0
 H = 6.0        # paredes externas e divisoria (pe-direito)
@@ -188,7 +188,7 @@ def write_world(out):
     body += ''.join(box_model(n, x, y, cz, sx, sy, sz, m) for n, x, y, sx, sy, sz, cz, m in DECOR)
     body += ''.join(box_model(n, x, y, 0.001, sx, sy, 0.002, m, collision=False) for n, x, y, sx, sy, m in MARKS)
     for pn, ln, x, y, yaw, mat in PALLETS:
-        body += pallet(pn, x, y, yaw) + load(ln, x, y, yaw, mat, LOAD_MASS[ln], MARKER_ID[pn])
+        body += pallet(pn, x, y, yaw, LOAD_MASS[ln], mat, MARKER_ID[pn])   # palete + carga = um corpo
     plates = ''.join(aruco_plate(f'label_{sn}', x, y, z, yaw, LABEL_SIDE, MARKER_ID[sn])
                      for sn, (x, y, z, yaw) in sorted(LABELS.items()))
     body += f"""

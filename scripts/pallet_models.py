@@ -6,8 +6,13 @@ Simplificacao: tampo inteiro + 3 longarinas ao longo do eixo x local (os garfos 
 pelos dois vaos entre as longarinas). Vao: 0.35 m de largura x 0.10 m de altura;
 garfo de 0.12 x 0.045 m -> folga de ~11.5 cm de cada lado e ~5 cm na altura.
 
-Todo palete/carga tem allow_auto_disable=false: sem isso o ODE "congela" o corpo parado e ele
+Todo palete tem allow_auto_disable=false: sem isso o ODE "congela" o corpo parado e ele
 passa a escorregar/flutuar sobre o garfo (descoberto no teste de fisica original).
+
+Carga paletizada = PARTE DO MESMO CORPO do palete (como carga envolta em filme stretch). Como dois corpos,
+a carga deslizava sozinha sobre o tampo (ate 4.6 cm em 5 min parada, ruido de contato do ODE), e o marcador
+ArUco, que fica na carga, deixava de indicar onde o palete esta. A elevacao continua por fisica: o garfo
+empurra o tampo e levanta palete + carga (massa e inercia combinadas).
 """
 
 PALLET_X = 1.20      # comprimento ao longo da entrada dos garfos
@@ -21,6 +26,7 @@ RUNNER_Y = (PALLET_Y - RUNNER_W) / 2   # centro das longarinas externas
 POCKET_Y = (RUNNER_Y) / 2              # centro de cada vao (onde os garfos devem entrar)
 
 LOAD_X, LOAD_Y, LOAD_H = 1.18, 0.98, 1.00   # carga paletizada (fardos/caixas) como um bloco
+LOAD_Z = PALLET_H + LOAD_H / 2               # centro da carga acima da base do palete
 
 MAT = '<material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>{}</name></script></material>'
 CONTACT = ('<contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth>'
@@ -36,7 +42,8 @@ def _box_inertia(m, x, y, z):
             f'<izz>{m / 12 * (x * x + y * y):.4f}</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>')
 
 
-def pallet(name, x, y, yaw):
+def pallet(name, x, y, yaw, load_mass=0.0, material='Gazebo/Blue', marker_id=None):
+    """Palete PBR; com load_mass > 0, a carga paletizada vai no MESMO corpo (placas ArUco nas faces +-x)."""
     wood = MAT.format('Gazebo/Wood')
     parts = [('deck', 0.0, RUNNER_H + DECK_T / 2, f'{PALLET_X} {PALLET_Y} {DECK_T}')] + [
         (f'runner_{k}', dy, RUNNER_H / 2, f'{PALLET_X} {RUNNER_W} {RUNNER_H}')
@@ -47,15 +54,35 @@ def pallet(name, x, y, yaw):
                 f'<geometry><box><size>{size}</size></box></geometry>{_surface(0.5)}</collision>'
                 f'\n        <visual name="{pname}"><pose>0 {dy} {z} 0 0 0</pose>'
                 f'<geometry><box><size>{size}</size></box></geometry>{wood}</visual>')
+    zp, m, zc = PALLET_H / 2, PALLET_MASS, PALLET_H / 2
+    ixx = PALLET_MASS / 12 * (PALLET_Y ** 2 + PALLET_H ** 2)
+    iyy = PALLET_MASS / 12 * (PALLET_X ** 2 + PALLET_H ** 2)
+    izz = PALLET_MASS / 12 * (PALLET_X ** 2 + PALLET_Y ** 2)
+    if load_mass > 0:
+        zl = LOAD_Z
+        m = PALLET_MASS + load_mass
+        zc = (PALLET_MASS * zp + load_mass * zl) / m
+        ixx += PALLET_MASS * (zp - zc) ** 2 + load_mass / 12 * (LOAD_Y ** 2 + LOAD_H ** 2) + load_mass * (zl - zc) ** 2
+        iyy += PALLET_MASS * (zp - zc) ** 2 + load_mass / 12 * (LOAD_X ** 2 + LOAD_H ** 2) + load_mass * (zl - zc) ** 2
+        izz += load_mass / 12 * (LOAD_X ** 2 + LOAD_Y ** 2)
+        size = f'{LOAD_X} {LOAD_Y} {LOAD_H}'
+        geo += (f'\n        <collision name="load"><pose>0 0 {zl} 0 0 0</pose><geometry><box><size>{size}</size></box>'
+                f'</geometry>{_surface(0.6)}</collision>'
+                f'\n        <visual name="load"><pose>0 0 {zl} 0 0 0</pose><geometry><box><size>{size}</size></box>'
+                f'</geometry>{MAT.format(material)}</visual>')
+        if marker_id is not None:
+            for k, (sx, ang) in enumerate(((1, 0.0), (-1, 3.141593))):
+                geo += aruco_plate(f'aruco_{k}', sx * (LOAD_X / 2 + 0.0015), 0.0, zl + MARKER_Z, ang, MARKER_SIDE,
+                                   marker_id)
     return f"""
     <model name="{name}">
       <allow_auto_disable>false</allow_auto_disable>
       <pose>{x} {y} 0 0 0 {yaw:.6f}</pose>
       <link name="link">
         <inertial>
-          <pose>0 0 {PALLET_H / 2} 0 0 0</pose>
-          <mass>{PALLET_MASS}</mass>
-          <inertia>{_box_inertia(PALLET_MASS, PALLET_X, PALLET_Y, PALLET_H)}</inertia>
+          <pose>0 0 {zc:.4f} 0 0 0</pose>
+          <mass>{m}</mass>
+          <inertia><ixx>{ixx:.4f}</ixx><iyy>{iyy:.4f}</iyy><izz>{izz:.4f}</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
         </inertial>{geo}
       </link>
     </model>"""
@@ -75,33 +102,10 @@ def aruco_plate(name, x, y, z, yaw, side, marker_id):
 
 
 MARKER_SIDE = 0.40          # placa na carga; lado preto do marcador = 0.30 m (ids 1-19)
-MARKER_Z = 0.0              # centro da placa = centro da carga (0.64 m do chao)
+MARKER_Z = 0.0              # centro da placa = centro da carga (LOAD_Z = 0.64 m do chao)
 LABEL_SIDE = 0.32           # etiqueta de endereco na longarina; lado preto = 0.24 m (ids >= 20)
 BLACK = 6.0 / 8.0           # fracao preta da placa (ver gen_aruco.py)
 
 
 def marker_black_size(marker_id):
     return (MARKER_SIDE if marker_id < 20 else LABEL_SIDE) * BLACK
-
-
-def load(name, x, y, yaw, material, mass=500.0, marker_id=None):
-    """Carga paletizada. Com marker_id: placa ArUco nas DUAS faces por onde os garfos entram (+-x local)."""
-    z = PALLET_H + LOAD_H / 2 + 0.002
-    size = f'{LOAD_X} {LOAD_Y} {LOAD_H}'
-    plates = ''
-    if marker_id is not None:
-        for k, (sx, ang) in enumerate(((1, 0.0), (-1, 3.141593))):
-            plates += aruco_plate(f'aruco_{k}', sx * (LOAD_X / 2 + 0.0015), 0.0, MARKER_Z, ang, MARKER_SIDE, marker_id)
-    return f"""
-    <model name="{name}">
-      <allow_auto_disable>false</allow_auto_disable>
-      <pose>{x} {y} {z} 0 0 {yaw:.6f}</pose>
-      <link name="link">
-        <inertial>
-          <mass>{mass}</mass>
-          <inertia>{_box_inertia(mass, LOAD_X, LOAD_Y, LOAD_H)}</inertia>
-        </inertial>
-        <collision name="c"><geometry><box><size>{size}</size></box></geometry>{_surface(0.6)}</collision>
-        <visual name="v"><geometry><box><size>{size}</size></box></geometry>{MAT.format(material)}</visual>{plates}
-      </link>
-    </model>"""

@@ -33,7 +33,9 @@ V_DOCK, V_SLOW = 0.12, 0.06
 W_MAX = 0.35
 K_PSI, K_E = 1.6, 8.0     # dinamica do erro lateral: s^2 + K_PSI s + v K_E (wn ~1 rad/s, amortecida)
 FREEZE_DIST = 1.15        # m entre eixo e marcador: abaixo disso a linha nao e mais atualizada
+PSI_MAX = 0.30            # rad (17 graus): maior desvio de rumo ao corrigir erro lateral (marcador fica no quadro)
 STUCK_S = 25.0
+CTRL_DT = 0.02            # periodo do laco de controle (50 Hz, a mesma taxa da odometria)
 
 
 def yaw_of(q):
@@ -61,6 +63,17 @@ class Docker:
         self.tfl = tf2_ros.TransformListener(self.buf, node)
         self.log = []
 
+    def _pub(self, t):
+        self.cmd.publish(t)
+
+    def _tick(self, dt=None):
+        """Espera um periodo de controle (tempo simulado) processando TODA a fila de mensagens.
+        Antes o laco girava a cada mensagem recebida: com muitas inscricoes ele publicava a centenas de Hz
+        e a odometria ficava atrasada na fila."""
+        t_end = self.now() + (CTRL_DT if dt is None else dt)
+        while self.now() < t_end:
+            rclpy.spin_once(self.n, timeout_sec=0.005)
+
     # ---------------- utilidades ----------------
     def _on_odom(self, m):
         p = m.pose.pose
@@ -80,8 +93,8 @@ class Docker:
 
     def stop(self, settle=1.0):
         for _ in range(5):
-            self.cmd.publish(Twist())
-            rclpy.spin_once(self.n, timeout_sec=0.02)
+            self._pub(Twist())
+            self._tick()
         self.spin(settle)
 
     def wait_ready(self, timeout=60.0):
@@ -136,8 +149,8 @@ class Docker:
             t = Twist()
             t.linear.x = math.copysign(speed, dist)
             t.angular.z = max(-W_MAX, min(W_MAX, -2.0 * wrap(self.odom[2] - th0)))
-            self.cmd.publish(t)
-            rclpy.spin_once(self.n, timeout_sec=0.02)
+            self._pub(t)
+            self._tick()
             if self.now() - t0 > abs(dist) / speed + STUCK_S:
                 self.stop()
                 raise DockError('travado andando reto')
@@ -148,8 +161,8 @@ class Docker:
         while abs(done) < abs(angle) - 0.005:
             t = Twist()
             t.angular.z = math.copysign(min(rate, 0.1 + 1.5 * (abs(angle) - abs(done))), angle)
-            self.cmd.publish(t)
-            rclpy.spin_once(self.n, timeout_sec=0.02)
+            self._pub(t)
+            self._tick()
             done += wrap(self.odom[2] - prev)
             prev = self.odom[2]
         self.stop()
@@ -165,15 +178,18 @@ class Docker:
     def follow(self, marker_id, mode):
         mx, my, ma = self.observe(marker_id)
         px, py, h = self._target(mx, my, ma, mode)
+        line0, odom0 = (px, py, h), self.odom
         last, frozen, t0 = self.now(), False, self.now()
         hist = [(mx, my, ma)]
         x0, y0, _ = self.odom
         start_s = (px - x0) * math.cos(h) + (py - y0) * math.sin(h)
         if not 0.3 < start_s < 3.5:
             raise DockError(f'distancia ate o encaixe fora do esperado: {start_s:.2f} m')
+        self.log = []
         while True:
-            rclpy.spin_once(self.n, timeout_sec=0.02)
+            self._tick()
             x, y, th = self.odom
+            m = None
             if not frozen:
                 m = self.marker_in_odom(marker_id, last)
                 if m:
@@ -199,13 +215,21 @@ class Docker:
                 raise DockError('encaixe nao terminou (travado?)')
             t = Twist()
             t.linear.x = V_DOCK if along > 0.25 else V_SLOW
-            t.angular.z = max(-W_MAX, min(W_MAX, -K_PSI * psi - K_E * e))
-            self.cmd.publish(t)
-            self.log.append((round(self.now(), 2), round(along, 3), round(e, 4), round(math.degrees(psi), 2), frozen))
+            # rumo de referencia limitado: com erro grande o robo virava ate ~45 graus, a etiqueta saia do quadro
+            # (camera +-34 graus) e a linha congelava cedo, na estimativa de longe (guardar com 10-13 cm de erro).
+            # Com |e| < PSI_MAX*K_PSI/K_E (6 cm) a lei e a mesma de antes: -K_PSI*psi - K_E*e
+            psi_ref = max(-PSI_MAX, min(PSI_MAX, -K_E / K_PSI * e))
+            t.angular.z = max(-W_MAX, min(W_MAX, -K_PSI * (psi - psi_ref)))
+            self._pub(t)
+            # registro por passo: t, falta, erro lateral, rumo, linha congelada, marcador visto neste passo
+            self.log.append((round(self.now() - t0, 2), round(along, 3), round(e, 4), round(math.degrees(psi), 2),
+                             int(frozen), int(m is not None)))
         self.stop()
         x, y, th = self.odom
         return {'e_lat': -(x - px) * math.sin(h) + (y - py) * math.cos(h), 'psi': math.degrees(wrap(th - h)),
-                'start': start_s}
+                'start': start_s, 'line0': line0, 'line': (px, py, h), 'odom0': odom0, 'odom': (x, y, th),
+                'congelou_falta': next((r[1] for r in self.log if r[4]), None),   # quanto faltava quando congelou
+                'rumo_max': max((abs(r[3]) for r in self.log), default=0.0), 'log': list(self.log)}
 
     def pick(self, marker_id, back_out=1.3):
         self.fork_to(0.0)

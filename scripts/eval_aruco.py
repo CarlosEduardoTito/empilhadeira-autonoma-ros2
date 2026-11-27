@@ -74,8 +74,7 @@ def main():
         if target in gm.DROPS:
             sn = gm.DROPS[target]
             return (*gm.LABELS[sn], gm.MARKER_ID[sn])
-        ln = 'load_' + target.split('_')[1]
-        s = call(get, GetEntityState.Request(name=ln, reference_frame='world')).state.pose
+        s = call(get, GetEntityState.Request(name=target, reference_frame='world')).state.pose   # palete + carga
         lyaw = yaw_of(s.orientation)
         best = None
         for a in (0.0, PI):
@@ -84,7 +83,7 @@ def main():
             py = s.position.y + math.sin(ny) * (pm.LOAD_X / 2 + 0.0015)
             facing = math.cos(ny) * (rx - px) + math.sin(ny) * (ry - py)
             if best is None or facing > best[0]:
-                best = (facing, px, py, s.position.z + pm.MARKER_Z, ny)
+                best = (facing, px, py, s.position.z + pm.LOAD_Z + pm.MARKER_Z, ny)
         return (*best[1:], gm.MARKER_ID[target])
 
     rows, false_ids = [], set()

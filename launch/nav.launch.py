@@ -28,6 +28,15 @@ def generate_launch_description():
         launch_arguments={'map': LaunchConfiguration('map'), 'use_sim_time': 'true', 'autostart': 'true',
                           'params_file': os.path.join(pkg, 'config', 'nav2_params.yaml')}.items(),
     )
+    # mascara de exclusao (vaos de estante e docas) lida pelos costmaps como camada estatica -- ver gen_keepout.py
+    keepout = [
+        Node(package='nav2_map_server', executable='map_server', name='keepout_mask_server', output='log',
+             parameters=[{'use_sim_time': True, 'yaml_filename': os.path.join(pkg, 'maps', 'keepout.yaml'),
+                          'topic_name': '/keepout_mask', 'frame_id': 'map'}]),
+        Node(package='nav2_lifecycle_manager', executable='lifecycle_manager', name='lifecycle_manager_keepout',
+             output='log', parameters=[{'use_sim_time': True, 'autostart': True,
+                                        'node_names': ['keepout_mask_server']}]),
+    ]
     rviz = Node(
         package='rviz2', executable='rviz2', output='log',
         arguments=['-d', os.path.join(nav2_pkg, 'rviz', 'nav2_default_view.rviz')],
@@ -38,5 +47,5 @@ def generate_launch_description():
         DeclareLaunchArgument('gui', default_value='true'),
         DeclareLaunchArgument('rviz', default_value='true'),
         DeclareLaunchArgument('map', default_value=os.path.join(pkg, 'maps', 'market.yaml')),
-        sim, nav2, rviz,
+        sim, nav2, *keepout, rviz,
     ])

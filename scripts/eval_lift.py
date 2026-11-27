@@ -113,12 +113,12 @@ class Tester:
         self.spin(secs + 3.0)
 
     def report(self, stage):
-        pl, ld = self.entity('pallet').position, self.entity('load').position
+        pl = self.entity('pallet').position
         rx, ry = self.rel_to_robot('pallet')
         print(f'[{stage}] garfo={self.fork if self.fork is not None else float("nan"):.3f} m | '
-              f'palete z={pl.z:.3f} (rel. robo x={rx:.3f} y={ry:+.3f}) | carga z={ld.z:.3f} | '
+              f'palete z={pl.z:.3f} (rel. robo x={rx:.3f} y={ry:+.3f}) | '
               f'inclinacao max ate agora={self.max_tilt:.1f} graus')
-        return rx, ry, pl.z, ld.z
+        return rx, ry, pl.z
 
 
 def main():
@@ -132,13 +132,13 @@ def main():
             raise SystemExit(f'nao ficou pronto: gt={t.gt is not None} fork={t.fork is not None} '
                              f'traj_subs={t.traj.get_subscription_count()} state={t.state.service_is_ready()}')
     t.spin(2.0)
-    _, _, z_pal0, z_load0 = t.report('inicio')
+    _, _, z_pal0 = t.report('inicio')
 
     t.drive(0.25, APPROACH)
     t.report('garfos sob o palete')
 
     t.fork_to(LIFT_H)
-    rx0, ry0, z_pal, z_load = t.report('levantado')
+    rx0, ry0, z_pal = t.report('levantado')
     lifted = z_pal - z_pal0
 
     t.drive(-0.4, TRANSPORT)
@@ -146,20 +146,19 @@ def main():
     t.turn(0.3, math.pi / 2)
     t.report('apos giro 90')
     t.drive(0.4, TRANSPORT)
-    rx1, ry1, _, z_load1 = t.report(f'apos frente {TRANSPORT} m')
+    rx1, ry1, _ = t.report(f'apos frente {TRANSPORT} m')
 
     t.fork_to(0.0)
     t.report('baixado')
     t.drive(-0.3, 1.4)
-    _, _, z_pal_end, z_load_end = t.report('robo recuou')
+    _, _, z_pal_end = t.report('robo recuou')
 
     print('\n===== RESUMO =====')
     print(f'palete subiu {lifted * 100:.1f} cm (esperado {EXPECTED_RISE * 100:.1f} cm: garfo a {LIFT_H * 100:.0f} cm '
           f'menos {(pm.RUNNER_H - FORK_TOP0) * 100:.1f} cm de folga ate o tampo)')
     print(f'escorregamento do palete no transporte: {math.hypot(rx1 - rx0, ry1 - ry0) * 100:.1f} cm')
-    print(f'carga continuou no palete: {"SIM" if abs((z_load1 - z_pal) - (z_load - z_pal)) < 0.02 else "NAO"}')
-    print(f'palete no chao no fim: {"SIM" if abs(z_pal_end - z_pal0) < 0.01 else "NAO"} '
-          f'(z={z_pal_end:.3f}), carga em cima: {"SIM" if abs((z_load_end - z_pal_end) - (z_load0 - z_pal0)) < 0.02 else "NAO"}')
+    print(f'palete no chao no fim: {"SIM" if abs(z_pal_end - z_pal0) < 0.01 else "NAO"} (z={z_pal_end:.3f}) '
+          f'| carga presa ao palete (um corpo)')
     print(f'inclinacao maxima do robo: {t.max_tilt:.1f} graus')
 
 

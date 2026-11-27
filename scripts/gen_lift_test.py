@@ -18,7 +18,7 @@ PALLET_CX = FORK_TIP_X + GAP + pm.PALLET_X / 2
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else 'lift_test.world'
     mass = float(sys.argv[2]) if len(sys.argv) > 2 else 500.0
-    body = pm.pallet('pallet', PALLET_CX, 0.0, 0.0) + pm.load('load', PALLET_CX, 0.0, 0.0, 'Gazebo/Blue', mass)
+    body = pm.pallet('pallet', PALLET_CX, 0.0, 0.0, mass, 'Gazebo/Blue')   # palete + carga = um corpo
     world = f"""<?xml version="1.0"?>
 <!-- GERADO por scripts/gen_lift_test.py -- edite o script, nao este arquivo -->
 <sdf version="1.6">

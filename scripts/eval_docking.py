@@ -26,7 +26,7 @@ import pallet_models as pm  # noqa: E402
 APPROACH_BACK = 1.0      # pose de aproximacao = pre-encaixe recuado 1 m (onde o Nav2 deixaria o robo)
 BACK_OUT = 2.2           # re apos pegar/guardar: eixo volta a ~2.6 m da face (da para girar carregado)
 SCENARIOS = [('pallet_6', 'row3_f0_b2_s1'), ('pallet_3', 'rackS_f0_b0_s1'), ('pallet_4', 'rackM_f1_b1_s0')]
-ERRORS = [(0.0, 0.0), (0.15, 5.0), (-0.15, -5.0)]   # (lateral m, rumo graus)
+ERRORS = [(0.0, 0.0), (0.15, 5.0), (-0.15, -5.0)]   # (lateral m, rumo graus[, lateral extra antes de guardar m])
 
 
 def yaw_of(q):
@@ -73,14 +73,14 @@ def main():
     results = []
     for pallet, dest in SCENARIOS:
         k = pallet.split('_')[1]
-        load = f'load_{k}'
         home = next(p for p in gm.PALLETS if p[0] == pallet)
         hx, hy, hyaw = home[2:5]
-        for lat, dyaw in ERRORS:
+        for err in ERRORS:
+            lat, dyaw = err[:2]
+            plat = err[2] if len(err) > 2 else 0.0
             name = f'{pallet} -> {dest} (erro {lat * 100:+.0f} cm, {dyaw:+.0f} graus)'
             d.fork_to(0.0)
             place_entity(pallet, hx, hy, 0.0, hyaw)
-            place_entity(load, hx, hy, pm.PALLET_H + pm.LOAD_H / 2 + 0.002, hyaw)
             px, py, ay = gm.pre_pick(hx, hy, hyaw)
             ax, ay_ = px - APPROACH_BACK * math.cos(ay), py - APPROACH_BACK * math.sin(ay)
             rx, ry = ax - lat * math.sin(ay), ay_ + lat * math.cos(ay)
@@ -107,7 +107,7 @@ def main():
                 dx, dy, _ = gm.SLOTS[dest]
                 _, side, _ = robot_frame(st['gt'].position.x + (dx - hx), st['gt'].position.y + (dy - hy))
                 d.turn(math.copysign(math.pi / 2, side))
-                d.drive_straight(abs(side), dk.V_DOCK)
+                d.drive_straight(abs(side) + plat, dk.V_DOCK)   # plat: erro lateral proposital antes de guardar
                 d.turn(-math.copysign(math.pi / 2, side))
                 # ---- guardar
                 r = d.follow(gm.MARKER_ID[dest], 'place')
@@ -122,7 +122,6 @@ def main():
                 row['rumo_vao'] = math.degrees(dk.wrap(p3[3] - yaw_slot))
                 row['rumo_vao'] = min(abs(row['rumo_vao']), 180 - abs(row['rumo_vao']))
                 row['no_chao'] = abs(p3[2]) < 0.01
-                row['carga_ok'] = abs(pose(load)[2] - (pm.PALLET_H + pm.LOAD_H / 2)) < 0.02
                 row['place_ctrl'] = r
                 row['ok'] = True
             except dk.DockError as e:
@@ -134,8 +133,7 @@ def main():
                 print(f"[{name}] PEGAR: empurrado {row['empurrado_cm']:.1f} cm, subiu {row['subiu_cm']:.1f} cm, "
                       f"palete desalinhado {row['palete_lat_cm']:+.1f} cm / {row['palete_rumo']:.1f} graus | "
                       f"GUARDAR: lateral {row['lat_cm']:+.1f} cm, profundidade {row['prof_cm']:+.1f} cm, "
-                      f"rumo {row['rumo_vao']:.1f} graus, no chao {'SIM' if row['no_chao'] else 'NAO'}, "
-                      f"carga {'OK' if row['carga_ok'] else 'CAIU'}", flush=True)
+                      f"rumo {row['rumo_vao']:.1f} graus, no chao {'SIM' if row['no_chao'] else 'NAO'}", flush=True)
             else:
                 print(f"[{name}] FALHOU: {row['erro']}", flush=True)
 
@@ -147,7 +145,7 @@ def main():
               f"ate {max(abs(r['palete_lat_cm']) for r in ok):.1f} cm e {max(r['palete_rumo'] for r in ok):.1f} graus")
         print(f"guardar: erro lateral ate {max(abs(r['lat_cm']) for r in ok):.1f} cm (folga 15 cm), profundidade ate "
               f"{max(abs(r['prof_cm']) for r in ok):.1f} cm, rumo ate {max(r['rumo_vao'] for r in ok):.1f} graus; "
-              f"palete no chao {sum(r['no_chao'] for r in ok)}/{len(ok)}, carga ok {sum(r['carga_ok'] for r in ok)}/{len(ok)}")
+              f"palete no chao {sum(r['no_chao'] for r in ok)}/{len(ok)}")
         print('controle no fim do encaixe (odometria): ' + ', '.join(
             f"{r['pick_ctrl']['e_lat'] * 100:+.1f}/{r['place_ctrl']['e_lat'] * 100:+.1f} cm" for r in ok))
 
