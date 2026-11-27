@@ -11,6 +11,9 @@ Fases (a partir da pose de aproximacao, ~1 m antes do pre-encaixe, onde o Nav2 d
   4. recua em linha reta ate os garfos sairem
 Usa SO camera, odometria (/odom, TF) e o estado do garfo. Nada de posicao real.
 
+Pegar sem ArUco: Docker(node, pick_source='ml') usa a face de entrada do palete achada pelo detector de ML
+(pallet_detector.py -> /pallet_faces) no lugar do marcador da carga. Guardar continua pela etiqueta da longarina.
+
 Uso como biblioteca: Docker(node).pick(marker_id) / .place(marker_id)
 """
 import math
@@ -18,7 +21,7 @@ import math
 import rclpy
 import tf2_ros
 from builtin_interfaces.msg import Duration
-from geometry_msgs.msg import Twist
+from geometry_msgs.msg import PoseArray, Twist
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import JointState
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
@@ -36,6 +39,10 @@ FREEZE_DIST = 1.15        # m entre eixo e marcador: abaixo disso a linha nao e 
 PSI_MAX = 0.30            # rad (17 graus): maior desvio de rumo ao corrigir erro lateral (marcador fica no quadro)
 STUCK_S = 25.0
 CTRL_DT = 0.02            # periodo do laco de controle (50 Hz, a mesma taxa da odometria)
+# ML: a face do palete fica 0.85 cm a frente da placa do marcador (carga 1.18 m, placa 1.5 mm fora dela, palete 1.20)
+ML_FACE_AHEAD = 0.60 - (0.59 + 0.0015)
+FREEZE_DIST_ML = 1.30     # m entre eixo e face: abaixo disso os cantos de baixo ja sairam do quadro
+ML_GATE = 0.40            # m: deteccao mais longe que isso da estimativa atual e outro palete
 
 
 def yaw_of(q):
@@ -51,10 +58,15 @@ class DockError(RuntimeError):
 
 
 class Docker:
-    def __init__(self, node):
+    def __init__(self, node, pick_source='aruco'):
+        assert pick_source in ('aruco', 'ml')
         self.n = node
         self.odom = None
         self.fork = None
+        self.pick_source = pick_source
+        self.faces = None
+        if pick_source == 'ml':
+            node.create_subscription(PoseArray, '/pallet_faces', self._on_faces, 10)
         node.create_subscription(Odometry, '/odom', self._on_odom, 10)
         node.create_subscription(JointState, '/joint_states', self._on_js, 10)
         self.cmd = node.create_publisher(Twist, '/cmd_vel', 10)
@@ -117,17 +129,52 @@ class Docker:
         nx, ny = 2 * (q.x * q.z + q.w * q.y), 2 * (q.y * q.z - q.w * q.x)   # eixo z do marcador
         return t.x, t.y, math.atan2(ny, nx), st
 
-    def observe(self, marker_id, n=8, timeout=6.0):
+    def _on_faces(self, m):
+        st = m.header.stamp.sec + m.header.stamp.nanosec * 1e-9
+        self.faces = (st, [(p.position.x, p.position.y, yaw_of(p.orientation)) for p in m.poses])
+
+    def face_in_odom(self, newer_than, ref=None):
+        """Face de entrada de palete do detector de ML (x, y, yaw da normal para fora, stamp) no frame odom.
+        Sem 'ref': a face a frente do robo, virada para ele, mais perto do eixo dele (o Nav2 deixa o robo de
+        frente para o palete). Com 'ref' (x, y): a deteccao mais perto da estimativa atual, ate ML_GATE."""
+        if self.faces is None or self.faces[0] <= newer_than or not self.faces[1]:
+            return None
+        st, fs = self.faces
+        x, y, th = self.odom
+        if ref is None:
+            cand = []
+            for f in fs:
+                dx, dy = f[0] - x, f[1] - y
+                along = dx * math.cos(th) + dy * math.sin(th)
+                lat = -dx * math.sin(th) + dy * math.cos(th)
+                if 0.5 < along < 5.0 and abs(wrap(f[2] - (th + math.pi))) < math.radians(40):
+                    cand.append((abs(lat), f))
+            if not cand:
+                return None
+            f = min(cand)[1]
+        else:
+            f = min(fs, key=lambda f: math.hypot(f[0] - ref[0], f[1] - ref[1]))
+            if math.hypot(f[0] - ref[0], f[1] - ref[1]) > ML_GATE:
+                return None
+        return f[0], f[1], f[2], st
+
+    def _measure(self, marker_id, mode, newer_than, ref=None):
+        if mode == 'pick' and self.pick_source == 'ml':
+            return self.face_in_odom(newer_than, ref)
+        return self.marker_in_odom(marker_id, newer_than)
+
+    def observe(self, marker_id, n=8, timeout=6.0, mode='pick'):
         """Media de n deteccoes com o robo parado."""
         got, last, t0 = [], 0.0, self.now()
         while len(got) < n:
             rclpy.spin_once(self.n, timeout_sec=0.02)
-            m = self.marker_in_odom(marker_id, last)
+            m = self._measure(marker_id, mode, last, got[0][:2] if got else None)
             if m:
                 got.append(m[:3])
                 last = m[3]
             if self.now() - t0 > timeout:
-                raise DockError(f'marcador {marker_id} nao visto ({len(got)} deteccoes)')
+                what = 'palete (ML)' if mode == 'pick' and self.pick_source == 'ml' else f'marcador {marker_id}'
+                raise DockError(f'{what} nao visto ({len(got)} deteccoes)')
         x = sum(g[0] for g in got) / n
         y = sum(g[1] for g in got) / n
         a = math.atan2(sum(math.sin(g[2]) for g in got), sum(math.cos(g[2]) for g in got))
@@ -173,10 +220,14 @@ class Docker:
         h = wrap(ma + math.pi)            # a normal do marcador aponta para o robo; o robo olha para o outro lado
         c, s = math.cos(h), math.sin(h)
         back = CARRIAGE_FACE + PICK_GAP if mode == 'pick' else LOADED_CX - LABEL_TO_SLOT
+        if mode == 'pick' and self.pick_source == 'ml':
+            back -= ML_FACE_AHEAD         # mesmo ponto de parada do marcador: carro a 3 cm da carga
         return mx - back * c, my - back * s, h
 
     def follow(self, marker_id, mode):
-        mx, my, ma = self.observe(marker_id)
+        ml = mode == 'pick' and self.pick_source == 'ml'
+        freeze = FREEZE_DIST_ML if ml else FREEZE_DIST
+        mx, my, ma = self.observe(marker_id, mode=mode)
         px, py, h = self._target(mx, my, ma, mode)
         line0, odom0 = (px, py, h), self.odom
         last, frozen, t0 = self.now(), False, self.now()
@@ -191,10 +242,10 @@ class Docker:
             x, y, th = self.odom
             m = None
             if not frozen:
-                m = self.marker_in_odom(marker_id, last)
+                m = self._measure(marker_id, mode, last, (mx, my))
                 if m:
                     last = m[3]
-                    if math.hypot(m[0] - x, m[1] - y) < FREEZE_DIST:
+                    if math.hypot(m[0] - x, m[1] - y) < freeze:
                         frozen = True
                     else:
                         hist = (hist + [m[:3]])[-5:]

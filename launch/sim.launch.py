@@ -1,6 +1,6 @@
 """Mundo + empilhadeira (Gazebo) + robot_state_publisher + controladores do garfo + detector ArUco.
 
-Uso: ros2 launch forklift_bot sim.launch.py [world:=market.world] [gui:=false] [x:= y:= yaw:=]
+Uso: ros2 launch forklift_bot sim.launch.py [world:=market.world] [gui:=false] [x:= y:= yaw:=] [dataset:=true]
 O padrao e o atacarejo (market.world) com o robo na base (-10.5, 13.0) = gen_market.HOME.
 """
 import os
@@ -21,7 +21,8 @@ def generate_launch_description():
     gazebo_ros = get_package_share_directory('gazebo_ros')
 
     robot_description = ParameterValue(
-        Command(['xacro ', os.path.join(pkg, 'urdf', 'forklift.urdf.xacro')]), value_type=str)
+        Command(['xacro ', os.path.join(pkg, 'urdf', 'forklift.urdf.xacro'),
+                 ' dataset:=', LaunchConfiguration('dataset')]), value_type=str)
 
     # texturas ArUco: model://forklift_markers (gerado por scripts/gen_aruco.py)
     model_path = AppendEnvironmentVariable('GAZEBO_MODEL_PATH', os.path.join(pkg, 'models'))
@@ -62,6 +63,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('world', default_value='market.world'),
         DeclareLaunchArgument('gui', default_value='true'),
+        DeclareLaunchArgument('dataset', default_value='false'),   # camera de profundidade p/ o dataset
         DeclareLaunchArgument('x', default_value='-10.5'),
         DeclareLaunchArgument('y', default_value='13.0'),
         DeclareLaunchArgument('yaw', default_value='0.0'),

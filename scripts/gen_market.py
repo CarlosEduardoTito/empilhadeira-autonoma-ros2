@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Gera worlds/market.world: atacarejo 40 x 30 m em tamanho real (recebimento, estoque, salao de vendas).
 
-Uso: python3 gen_market.py [saida.world] [--png planta.png] [--check]
+Uso: python3 gen_market.py [saida.world] [--png planta.png] [--check] [--sem-aruco-paletes]
+(--sem-aruco-paletes: paletes sem marcador na carga, para pegar pelo detector de ML -> market_ml.world)
 Edite as listas/constantes abaixo (nao o .world). Metros, origem no centro; x para leste, y para norte.
 
 Regras de projeto (empilhadeira de 2.76 m com garfos, 1.01 m de largura, gira em torno do eixo dianteiro):
@@ -179,7 +180,7 @@ def box_model(name, x, y, z, sx, sy, sz, material, collision=True):
     </model>"""
 
 
-def write_world(out):
+def write_world(out, pallet_markers=True):
     body = ''
     for n, *w in WALLS:
         x, y, sx, sy = wall_rect(*w)
@@ -188,7 +189,8 @@ def write_world(out):
     body += ''.join(box_model(n, x, y, cz, sx, sy, sz, m) for n, x, y, sx, sy, sz, cz, m in DECOR)
     body += ''.join(box_model(n, x, y, 0.001, sx, sy, 0.002, m, collision=False) for n, x, y, sx, sy, m in MARKS)
     for pn, ln, x, y, yaw, mat in PALLETS:
-        body += pallet(pn, x, y, yaw, LOAD_MASS[ln], mat, MARKER_ID[pn])   # palete + carga = um corpo
+        body += pallet(pn, x, y, yaw, LOAD_MASS[ln], mat,
+                       MARKER_ID[pn] if pallet_markers else None)   # palete + carga = um corpo
     plates = ''.join(aruco_plate(f'label_{sn}', x, y, z, yaw, LABEL_SIDE, MARKER_ID[sn])
                      for sn, (x, y, z, yaw) in sorted(LABELS.items()))
     body += f"""
@@ -394,8 +396,9 @@ def main():
         png = args[i + 1]
         del args[i:i + 2]
     do_check = '--check' in args
-    args = [a for a in args if a != '--check']
-    write_world(args[0] if args else 'market.world')
+    markers = '--sem-aruco-paletes' not in args
+    args = [a for a in args if a not in ('--check', '--sem-aruco-paletes')]
+    write_world(args[0] if args else 'market.world', markers)
     if png:
         write_png(png)
     if do_check:

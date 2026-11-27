@@ -180,7 +180,10 @@ def main():
     tfl = tf2_ros.TransformListener(buf, n)  # noqa: F841
     ac = ActionClient(n, NavigateToPose, 'navigate_to_pose')
     cli = n.create_client(GetEntityState, '/gazebo/get_entity_state')
-    d = dk.Docker(n)
+    # --ml (ou PICK_SOURCE=ml): pega o palete pela face achada pelo detector de ML (pallet_detector.py), sem ArUco
+    pick_source = 'ml' if '--ml' in sys.argv else os.environ.get('PICK_SOURCE', 'aruco')
+    print(f'pegar por: {pick_source}', flush=True)
+    d = dk.Docker(n, pick_source=pick_source)
     hx, hy, hyaw = gm.HOME
     ch, sh = math.cos(hyaw), math.sin(hyaw)
 

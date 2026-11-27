@@ -187,6 +187,30 @@
     </sensor>
   </gazebo>
 
+  <!-- So para gerar o dataset do detector de palete (dataset:=true): camera de profundidade identica a RGB
+       (mesmo link, campo de visao e resolucao). Serve para saber quais cantos do palete estao escondidos. -->
+  <xacro:arg name="dataset" default="false"/>
+  <xacro:if value="$(arg dataset)">
+    <gazebo reference="fork_camera">
+      <sensor name="fork_depth" type="depth">
+        <always_on>true</always_on>
+        <visualize>false</visualize>
+        <update_rate>10</update_rate>
+        <camera>
+          <horizontal_fov>1.2</horizontal_fov>
+          <image><width>800</width><height>600</height><format>R8G8B8</format></image>
+          <clip><near>0.05</near><far>20.0</far></clip>
+        </camera>
+        <plugin name="fork_depth_plugin" filename="libgazebo_ros_camera.so">
+          <camera_name>fork_depth</camera_name>
+          <frame_name>fork_camera_optical</frame_name>
+          <min_depth>0.05</min_depth>
+          <max_depth>20.0</max_depth>
+        </plugin>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
   <link name="carriage">
     <visual><geometry><mesh filename="package://forklift_bot/meshes/carriage.dae"/></geometry></visual>
     <collision name="plate">

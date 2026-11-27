@@ -300,6 +300,74 @@ Problemas achados pela missao (os testes isolados nao pegavam) e correcoes:
 - limitacoes: so ordens no nivel do chao (garfo a 15 cm); o carro passa pela camera com o garfo acima de ~1.38 m;
   paletes no chao continuam invisiveis ao lidar (a mascara cobre vaos e docas, nao um palete largado no corredor)
 
+## Pegar palete sem ArUco: detector de ML (YOLO-pose) - VERIFICADO
+
+O encaixe por ArUco exige um marcador em cada palete. Para pegar paletes sem marcador, uma rede neural acha os
+4 cantos da face de entrada do palete (a face com os vaos dos garfos) e a geometria transforma os cantos em pose.
+Guardar continua pela etiqueta ArUco da longarina (endereco do vao, fixo na estante, como em armazens reais).
+
+Pipeline (`scripts/`):
+
+1. **Dataset sintetico** (`gen_pallet_dataset.py`, sobe `sim.launch.py dataset:=true`): 12 paletes estaticos em
+   14 cores de carga e 0-1.4 m de altura de carga, em vaos de estante (45%), no chao (40%) ou soltos (15%); robo
+   posto a 0.1-5 m da face, lateral N(0, 25 cm), rumo N(0, 6 graus) ou ate +-35 graus. Rotulos pela geometria
+   conhecida projetada com a pose real (so no gerador). Visibilidade por uma camera de profundidade
+   (`fork_depth`, mesma pose/FOV, so com `dataset:=true`): canto ou trecho da face so conta se a profundidade
+   bate (tolerancia 1.5 cm + 0.5%/m). Faces encostadas em painel ou atras de outro palete nao sao rotuladas.
+   4000 imagens 800x600 (3428 treino / 572 validacao, 1005 sem palete), 5844 faces; ~0.8 s por imagem.
+2. **Treino** (`train_pallet_pose.py`): YOLO11n-pose (2.7 M parametros, pre-treinado no COCO), 1 classe
+   `pallet_face`, 4 pontos (BL, BR, TR, TL vistos de fora; espelhamento troca BL<->BR, TL<->TR), 120 epocas,
+   imagem 800, ~45 s/epoca na RTX 5060 (8 GB). Pesos: `ml/pallet_pose.pt` (5.7 MB). Validacao: pose mAP50-95 0.989.
+3. **Pose pelos cantos** (`pallet_pose.face_pose`): raio de cada canto cruzado com o plano do chao (cantos de
+   baixo) ou do tampo a 14 cm (cantos de cima), ajuste 2D por minimos quadrados da reta da face -> centro, rumo da
+   normal e largura (checagem: |largura - 1.00 m| <= 15 cm). Precisa de cantos dos dois lados da face.
+4. **No ROS** (`pallet_detector.py`, roda no venv `~/ml_venv` com PyTorch/CUDA; o python do ROS fica intacto):
+   imagem + TF no instante da imagem -> `/pallet_faces` (PoseArray no odom). Sobe com
+   `nav.launch.py ml:=true world:=market_ml.world`.
+5. **Encaixe** (`docking.Docker(node, pick_source='ml')`, `mission.py --ml`, `PICK_SOURCE=ml eval_docking.py`):
+   mesma lei de controle; a 1a medida escolhe a face a frente do robo virada para ele, as seguintes a deteccao
+   mais perto da estimativa (ate 40 cm). A linha congela a 1.30 m da face (os cantos de baixo saem do quadro).
+   `market_ml.world` = atacarejo sem marcador nos paletes (`gen_market.py --sem-aruco-paletes`).
+
+Avaliacao do detector (`eval_pallet_pose.py`, imagens fora do treino; erro = estimativa x pose real):
+
+| conjunto | faces achadas | falsas | erro dos cantos p50/p95 | inferencia |
+|---|---|---|---|---|
+| validacao sintetica (572 imagens) | 847/858 (98.7%) | 15 | 1.0 / 3.2 px | 17 ms |
+| paletes originais do atacarejo (300 imagens; cores roxas fora do treino) | 209/209 (100%) | 0 | 0.9 / 2.9 px | 17 ms |
+
+Erro da pose nos paletes originais (p50 / p95):
+
+| distancia | profundidade | lateral | rumo |
+|---|---|---|---|
+| 2-3 m | 0.2 / 0.6 cm | 0.2 / 0.8 cm | 0.22 / 1.09 graus |
+| 3-4 m | 0.2 / 0.5 cm | 0.1 / 0.4 cm | 0.20 / 0.74 graus |
+| 4-6 m | 0.2 / 0.7 cm | 0.2 / 0.6 cm | 0.28 / 1.28 graus |
+| > 6 m | 0.8 / 1.5 cm | 0.7 / 2.0 cm | 1.01 / 1.84 graus |
+
+186 das 209 faces deram pose (as outras so com um lado da face no quadro). Nada abaixo de 2 m: a camera fica no
+mastro, a face mais perto aparece a ~2 m.
+
+No simulador, pegando pelo ML no `market_ml.world`:
+
+| teste | ArUco (market.world) | ML (market_ml.world) |
+|---|---|---|
+| `eval_docking` (3 paletes x 3 erros iniciais) | 9/9 | 9/9; palete x garfos <= 0.5 cm, empurrado 0.0; guardar <= 1.0 / 0.4 cm |
+| missao (3 ordens + base) | 3/3 (rodadas A e B) | 3/3; Nav2 7/7, 203 m; palete x garfos <= 0.3 cm; guardar <= 0.4 cm; 12.3 min |
+
+Detector ao vivo: 8.8 Hz (camera 9.6 Hz), inferencia 26-35 ms com Gazebo + Nav2 na mesma GPU.
+
+Problema achado no teste ao vivo: na 1a rodada o encaixe deu 7/9 (`pallet_4` com +-15 cm: "palete nao visto,
+1 e 5 deteccoes"). O modelo achava a face (confianca 0.97) mas o no descartava o quadro: o `/tf` chega a
+~100 Hz e o laco principal (`spin_once` + inferencia) tratava UMA mensagem por volta, a fila de TF ficava ~1 s
+atrasada e a busca no instante da imagem falhava. Correcao: TF num no e thread proprios. Depois: 120/120 quadros
+com face valida nas poses que falhavam, e 9/9 (quadros sem TF: 7 no eval_docking inteiro, 17 na missao).
+
+- limitacoes: treinado e testado SO em imagens sinteticas do Gazebo (iluminacao, textura e ruido de camera real
+  nao estao no dataset; numa camera real precisaria de imagens reais ou randomizacao de dominio); so a face de
+  entrada (+-x) do palete PBR 1.2 x 1.0 m; so palete apoiado no chao (a pose cruza os raios com z = 0 e z = 14 cm;
+  palete num nivel elevado da estante precisaria da altura do nivel); guardar continua dependendo da etiqueta ArUco da longarina.
+
 ## Teste de fisica do levantamento (escala reduzida, substituido pela secao acima)
 Resultado final (mu=0.5 garfo/palete, carga 2 kg solta): palete sobe 7.2 cm (garfo 10 cm - 2.7 cm de folga ate o tampo),
 escorregamento no transporte (re 0.5 m + giro 90 + frente 0.5 m) = 0.2 cm, carga nao cai, inclinacao max do robo 0.1 grau.

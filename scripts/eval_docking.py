@@ -40,7 +40,7 @@ def main():
     n.create_subscription(Odometry, '/ground_truth', lambda m: st.__setitem__('gt', m.pose.pose), 10)
     get = n.create_client(GetEntityState, '/gazebo/get_entity_state')
     put = n.create_client(SetEntityState, '/gazebo/set_entity_state')
-    d = dk.Docker(n)
+    d = dk.Docker(n, pick_source=os.environ.get('PICK_SOURCE', 'aruco'))   # ml: pegar pelo detector de ML
 
     def call(cli, req):
         fut = cli.call_async(req)
