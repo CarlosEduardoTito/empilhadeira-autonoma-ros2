@@ -151,6 +151,43 @@
     </sensor>
   </gazebo>
 
+  <xacro:property name="safety_floor_z" value="0.08"/>
+  <xacro:property name="safety_range" value="8.0"/>
+  <xacro:macro name="safety_lidar" params="name x y yaw amin amax">
+    <link name="${name}_link">
+      <visual><geometry><box size="0.07 0.07 0.05"/></geometry></visual>
+      <xacro:box_inertial m="0.2" x="0.07" y="0.07" z="0.05"/>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}_link"/>
+      <origin xyz="${x} ${y} ${safety_floor_z - wheel_radius}" rpy="0 0 ${yaw}"/>
+    </joint>
+    <gazebo reference="${name}_link">
+      <sensor name="${name}" type="ray">
+        <always_on>true</always_on>
+        <visualize>false</visualize>
+        <update_rate>10</update_rate>
+        <ray>
+          <scan><horizontal>
+            <samples>360</samples><resolution>1</resolution>
+            <min_angle>${amin}</min_angle><max_angle>${amax}</max_angle>
+          </horizontal></scan>
+          <range><min>0.05</min><max>${safety_range}</max><resolution>0.01</resolution></range>
+          <noise><type>gaussian</type><mean>0.0</mean><stddev>0.01</stddev></noise>
+        </ray>
+        <plugin name="${name}_plugin" filename="libgazebo_ros_ray_sensor.so">
+          <ros><remapping>~/out:=safety/${name}</remapping></ros>
+          <output_type>sensor_msgs/LaserScan</output_type>
+          <frame_name>${name}_link</frame_name>
+        </plugin>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+  <xacro:safety_lidar name="scan_fl" x="0.42" y="0.52" yaw="${pi/4}" amin="${-3*pi/4}" amax="${3*pi/4}"/>
+  <xacro:safety_lidar name="scan_fr" x="0.42" y="-0.52" yaw="${-pi/4}" amin="${-3*pi/4}" amax="${3*pi/4}"/>
+  <xacro:safety_lidar name="scan_rear" x="-1.33" y="0.0" yaw="${pi}" amin="${-pi/2}" amax="${pi/2}"/>
+
   <xacro:property name="cam_x" value="0.08"/>
   <xacro:property name="cam_z" value="1.95"/>
   <xacro:property name="cam_pitch" value="0.52"/>
@@ -267,7 +304,7 @@
       <wheel_diameter>${2*wheel_radius}</wheel_diameter>
       <max_wheel_torque>800.0</max_wheel_torque>
       <max_wheel_acceleration>3.0</max_wheel_acceleration>
-      <command_topic>cmd_vel</command_topic>
+      <ros><remapping>cmd_vel:=cmd_vel_safe</remapping></ros>
       <odometry_topic>odom</odometry_topic>
       <odometry_frame>odom</odometry_frame>
       <robot_base_frame>base_footprint</robot_base_frame>

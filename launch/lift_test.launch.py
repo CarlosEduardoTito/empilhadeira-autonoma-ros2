@@ -36,6 +36,10 @@ def generate_launch_description():
         output='screen',
     )
 
+    # camada de seguranca: TODO comando (/cmd_vel: Nav2, encaixe, scripts) passa por ela -> /cmd_vel_safe
+    safety = Node(package='forklift_bot', executable='safety_monitor.py', output='screen',
+                  parameters=[{'use_sim_time': True}])
+
     spawners = [
         Node(package='controller_manager', executable='spawner',
              arguments=[name, '--controller-manager', '/controller_manager',
@@ -46,6 +50,6 @@ def generate_launch_description():
 
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value='true'),
-        gazebo, rsp, spawn,
+        gazebo, rsp, spawn, safety,
         RegisterEventHandler(OnProcessExit(target_action=spawn, on_exit=spawners)),
     ])

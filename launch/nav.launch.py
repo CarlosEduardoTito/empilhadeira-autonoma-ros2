@@ -48,6 +48,9 @@ def generate_launch_description():
              '--weights', os.path.join(pkg, 'ml', 'pallet_pose.pt')],
         output='screen', condition=IfCondition(LaunchConfiguration('ml')),
     )
+    # vigia da localizacao: reinicia o AMCL se ele parar de publicar map->odom (ver localization_watchdog.py)
+    watchdog = Node(package='forklift_bot', executable='localization_watchdog.py', output='screen',
+                    parameters=[{'use_sim_time': True}])
     rviz = Node(
         package='rviz2', executable='rviz2', output='log',
         arguments=['-d', os.path.join(nav2_pkg, 'rviz', 'nav2_default_view.rviz')],
@@ -61,5 +64,5 @@ def generate_launch_description():
         DeclareLaunchArgument('world', default_value='market.world'),
         DeclareLaunchArgument('ml', default_value='false'),
         DeclareLaunchArgument('ml_python', default_value=os.path.expanduser('~/ml_venv/bin/python')),
-        sim, nav2, *keepout, detector, rviz,
+        sim, nav2, *keepout, detector, watchdog, rviz,
     ])

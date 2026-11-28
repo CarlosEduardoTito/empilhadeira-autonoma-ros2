@@ -147,6 +147,7 @@ def check():
 def main():
     import rclpy
     import tf2_ros
+    from std_msgs.msg import Int32
     from gazebo_msgs.srv import GetEntityState
     from geometry_msgs.msg import Quaternion
     from nav2_msgs.action import NavigateToPose
@@ -156,7 +157,7 @@ def main():
 
     rclpy.init()
     n = rclpy.create_node('mission', parameter_overrides=[rclpy.parameter.Parameter('use_sim_time', value=True)])
-    st = {'gt': None, 'len': 0.0, 'last': None, 'clear': None, 'rects': None, 'front': gm.FOOT[1]}
+    st = {'gt': None, 'len': 0.0, 'last': None, 'clear': None, 'rects': None, 'front': gm.FOOT[1], 'recov': 0}
 
     def on_gt(m):
         p = m.pose.pose.position
@@ -174,6 +175,7 @@ def main():
     n.create_subscription(Odometry, '/ground_truth', on_gt, 10)
     from geometry_msgs.msg import Twist
     n.create_subscription(Twist, '/cmd_vel', lambda m: st.__setitem__('cmd', (m.linear.x, m.angular.z)), 10)
+    n.create_subscription(Int32, '/localization/recoveries', lambda m: st.__setitem__('recov', m.data), 10)
     trace_dir = os.environ.get('MISSION_TRACE', os.path.expanduser('~/forklift_out/trace'))
     os.makedirs(trace_dir, exist_ok=True)
     buf = tf2_ros.Buffer()
@@ -240,6 +242,17 @@ def main():
         return (math.hypot(ex - gx, ey - gy), math.degrees(wrap(yaw_of(tr.rotation) + hyaw - gyaw)))
 
     def nav(label, wx, wy, wyaw, carried=None):
+        """Trecho do Nav2; se falhar e o vigia tiver reiniciado a localizacao no meio, tenta mais uma vez."""
+        r0 = st['recov']
+        r = nav_once(label, wx, wy, wyaw, carried)
+        if not r['ok'] and st['recov'] > r0:
+            print('  [Nav2] o vigia reiniciou a localizacao durante o trecho: tentando de novo', flush=True)
+            d.spin(3.0)
+            r = nav_once(label + ' (2a tentativa)', wx, wy, wyaw, carried)
+        r['recuperacoes'] = st['recov'] - r0
+        return r
+
+    def nav_once(label, wx, wy, wyaw, carried=None):
         """Um trecho do Nav2 ate (wx, wy, wyaw) no MUNDO; mede tempo, percurso, chegada, AMCL e folga real."""
         static = gm.obstacle_rects(skip=PALLET_NAMES)
         st['rects'] = static + [pallet_rect(p, *(lambda e: (e[0], e[1], e[3]))(entity(p))) for p in PALLET_NAMES if p != carried]
@@ -370,6 +383,7 @@ def main():
             d.stop()
             row['erro'] = str(e)
             print(f'  FALHOU: {e}', flush=True)
+            d.retreat()     # recua antes da proxima ordem (nao girar com os garfos no palete)
         row['palete'] = pallet
         row['t'] = now() - t_order
         print(f"  ordem {'CONCLUIDA' if row['ok'] else 'FALHOU'} em {row['t']:.0f} s simulados", flush=True)

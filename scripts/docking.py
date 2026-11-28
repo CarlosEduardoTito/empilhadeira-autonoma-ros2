@@ -19,9 +19,10 @@ Uso como biblioteca: Docker(node).pick(marker_id) / .place(marker_id)
 import math
 
 import rclpy
+from std_msgs.msg import String
 import tf2_ros
 from builtin_interfaces.msg import Duration
-from geometry_msgs.msg import PoseArray, Twist
+from geometry_msgs.msg import Point32, PolygonStamped, PoseArray, Twist
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import JointState
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
@@ -38,6 +39,16 @@ K_PSI, K_E = 1.6, 8.0     # dinamica do erro lateral: s^2 + K_PSI s + v K_E (wn 
 FREEZE_DIST = 1.15        # m entre eixo e marcador: abaixo disso a linha nao e mais atualizada
 PSI_MAX = 0.30            # rad (17 graus): maior desvio de rumo ao corrigir erro lateral (marcador fica no quadro)
 STUCK_S = 25.0
+# muting da seguranca (safety_monitor): area ignorada pelos lidars de seguranca durante o encaixe, em relacao a
+# face (marcador/etiqueta), ao longo da entrada: palete-alvo (pegar) ou vao (guardar) + painel do fundo
+# guardar: +-0.80 cobre os montantes do vao (+-0.65 a 0.75); sem isso a previsao de giro parava o encaixe no meio
+MUTE = {'pick': (-0.10, 1.55, 0.60), 'place': (-0.10, 1.45, 0.80)}   # (de, ate, meia largura) m
+HOLD_MAX = 60.0           # s seguidos segurado pela seguranca -> desiste (DockError) em vez de esperar para sempre
+# sem deteccao nova por GAP_FREEZE s a linha congela (marcador saiu do quadro). Era 1 s: com a maquina carregada
+# (cena decorada + lidars de seguranca + simulacoes em paralelo) buracos de 1 s sao comuns e a linha congelava a
+# 1.5-2 m na estimativa de longe (guardar com 4-11 cm de erro). Sem deteccao a linha nao muda de qualquer jeito;
+# congelar cedo so impedia as correcoes de perto. O congelamento por distancia (FREEZE_DIST) continua.
+GAP_FREEZE = 3.0
 CTRL_DT = 0.02            # periodo do laco de controle (50 Hz, a mesma taxa da odometria)
 # ML: a face do palete fica 0.85 cm a frente da placa do marcador (carga 1.18 m, placa 1.5 mm fora dela, palete 1.20)
 ML_FACE_AHEAD = 0.60 - (0.59 + 0.0015)
@@ -71,6 +82,10 @@ class Docker:
         node.create_subscription(JointState, '/joint_states', self._on_js, 10)
         self.cmd = node.create_publisher(Twist, '/cmd_vel', 10)
         self.traj = node.create_publisher(JointTrajectory, '/fork_controller/joint_trajectory', 10)
+        self.mute_pub = node.create_publisher(PolygonStamped, '/safety/mute', 10)
+        self.safety, self.held = 'livre', 0.0      # estado da seguranca; tempo total segurado por ela (s)
+        self.hold_run = 0.0                        # tempo segurado sem interrupcao (s)
+        node.create_subscription(String, '/safety/state', lambda m: setattr(self, 'safety', m.data), 10)
         self.buf = tf2_ros.Buffer()
         self.tfl = tf2_ros.TransformListener(self.buf, node)
         self.log = []
@@ -82,9 +97,20 @@ class Docker:
         """Espera um periodo de controle (tempo simulado) processando TODA a fila de mensagens.
         Antes o laco girava a cada mensagem recebida: com muitas inscricoes ele publicava a centenas de Hz
         e a odometria ficava atrasada na fila."""
-        t_end = self.now() + (CTRL_DT if dt is None else dt)
+        t0 = self.now()
+        t_end = t0 + (CTRL_DT if dt is None else dt)
         while self.now() < t_end:
             rclpy.spin_once(self.n, timeout_sec=0.005)
+        if self.safety in ('parado', 'sem_sensor'):
+            self.held += self.now() - t0
+            self.hold_run += self.now() - t0
+            if self.hold_run > HOLD_MAX:
+                self.hold_run = 0.0
+                self.stop()
+                self._mute(None, None, None, None)
+                raise DockError(f'seguranca segurou o robo por mais de {HOLD_MAX:.0f} s (obstaculo no caminho)')
+        else:
+            self.hold_run = 0.0
 
     # ---------------- utilidades ----------------
     def _on_odom(self, m):
@@ -191,14 +217,14 @@ class Docker:
     def drive_straight(self, dist, speed):
         """Anda 'dist' m (negativo = re) mantendo o rumo inicial, pela odometria."""
         x0, y0, th0 = self.odom
-        t0 = self.now()
+        t0, h0 = self.now(), self.held
         while math.hypot(self.odom[0] - x0, self.odom[1] - y0) < abs(dist):
             t = Twist()
             t.linear.x = math.copysign(speed, dist)
             t.angular.z = max(-W_MAX, min(W_MAX, -2.0 * wrap(self.odom[2] - th0)))
             self._pub(t)
             self._tick()
-            if self.now() - t0 > abs(dist) / speed + STUCK_S:
+            if self.now() - t0 - (self.held - h0) > abs(dist) / speed + STUCK_S:
                 self.stop()
                 raise DockError('travado andando reto')
         self.stop()
@@ -230,7 +256,9 @@ class Docker:
         mx, my, ma = self.observe(marker_id, mode=mode)
         px, py, h = self._target(mx, my, ma, mode)
         line0, odom0 = (px, py, h), self.odom
-        last, frozen, t0 = self.now(), False, self.now()
+        last, frozen, t0, h0 = self.now(), False, self.now(), self.held
+        self._mute(mx, my, h, mode)
+        mute_t = self.now()
         hist = [(mx, my, ma)]
         x0, y0, _ = self.odom
         start_s = (px - x0) * math.cos(h) + (py - y0) * math.sin(h)
@@ -253,7 +281,7 @@ class Docker:
                         my = sum(v[1] for v in hist) / len(hist)
                         ma = math.atan2(sum(math.sin(v[2]) for v in hist), sum(math.cos(v[2]) for v in hist))
                         px, py, h = self._target(mx, my, ma, mode)
-                elif self.now() - last > 1.0:
+                elif self.now() - last > GAP_FREEZE:
                     frozen = True             # saiu do quadro: segue so com a odometria
             c, s = math.cos(h), math.sin(h)
             along = (px - x) * c + (py - y) * s          # quanto falta ao longo da linha
@@ -261,8 +289,12 @@ class Docker:
             psi = wrap(th - h)
             if along <= 0.0:
                 break
-            if self.now() - t0 > start_s / V_SLOW + STUCK_S:
+            if self.now() - mute_t > 0.5:          # renova o muting (expira em 30 s se o encaixe morrer)
+                self._mute(mx, my, h, mode)
+                mute_t = self.now()
+            if self.now() - t0 - (self.held - h0) > start_s / V_SLOW + STUCK_S:
                 self.stop()
+                self._mute(None, None, None, None)
                 raise DockError('encaixe nao terminou (travado?)')
             t = Twist()
             t.linear.x = V_DOCK if along > 0.25 else V_SLOW
@@ -276,11 +308,33 @@ class Docker:
             self.log.append((round(self.now() - t0, 2), round(along, 3), round(e, 4), round(math.degrees(psi), 2),
                              int(frozen), int(m is not None)))
         self.stop()
+        self._mute(None, None, None, None)   # fim do muting
         x, y, th = self.odom
         return {'e_lat': -(x - px) * math.sin(h) + (y - py) * math.cos(h), 'psi': math.degrees(wrap(th - h)),
                 'start': start_s, 'line0': line0, 'line': (px, py, h), 'odom0': odom0, 'odom': (x, y, th),
                 'congelou_falta': next((r[1] for r in self.log if r[4]), None),   # quanto faltava quando congelou
                 'rumo_max': max((abs(r[3]) for r in self.log), default=0.0), 'log': list(self.log)}
+
+    def _mute(self, fx, fy, h, mode):
+        """Publica a area de muting (frame odom) a partir da face (fx, fy) e do rumo de entrada h; None limpa."""
+        msg = PolygonStamped()
+        msg.header.frame_id = 'odom'
+        msg.header.stamp = self.n.get_clock().now().to_msg()
+        if fx is not None:
+            a0, a1, hw = MUTE[mode]
+            c, s = math.cos(h), math.sin(h)
+            for al, la in ((a0, -hw), (a1, -hw), (a1, hw), (a0, hw)):
+                msg.polygon.points.append(Point32(x=fx + al * c - la * s, y=fy + al * s + la * c, z=0.0))
+        self.mute_pub.publish(msg)
+
+    def retreat(self, dist=1.5):
+        """Depois de uma falha: limpa o muting e recua em linha reta (pela seguranca), para nao girar com os
+        garfos dentro do palete/vao. Erros aqui so param o robo."""
+        self._mute(None, None, None, None)
+        try:
+            self.drive_straight(-dist, V_DOCK)
+        except DockError:
+            self.stop()
 
     def pick(self, marker_id, back_out=1.3):
         self.fork_to(0.0)

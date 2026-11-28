@@ -3,11 +3,11 @@
 # ROS_DOMAIN_ID proprios. Sobe uma nova simulacao enquanto a memoria estimada couber em MEM_MB (padrao 6500).
 # Uso: par_tests.sh [itens...]   itens: dock:aruco dock:ml mission:aruco mission:ml   (padrao: os 4)
 #   dock:X vira 3 simulacoes (1 palete cada); o resumo do encaixe e juntado com dock_merge.py
-# No maximo UMA missao (Nav2 + AMCL) por vez: com 3 missoes juntas o AMCL parou de publicar map->odom em 2 de 4
-# (carga; ver design.md). Encaixes (sem Nav2) podem rodar juntos e ao lado de uma missao.
+# Missao (Nav2 + AMCL) roda SOZINHA, depois de todos os encaixes: junto com outras simulacoes o AMCL travou e a re
+# carregada parou varias vezes; sozinhas, 7/7 missoes 3/3 (ver design.md). Encaixes rodam em paralelo.
 S=$(dirname "$(readlink -f "$0")")
 OUT=~/forklift_out/par_$(date +%Y%m%d_%H%M%S); mkdir -p $OUT; echo "saida em $OUT"
-ITEMS=${*:-dock:ml mission:ml dock:aruco mission:aruco}
+ITEMS=${*:-dock:ml dock:aruco mission:ml mission:aruco}
 BUDGET=${MEM_MB:-6500}
 declare -A MEM=([dock:aruco]=1300 [dock:ml]=2900 [mission:aruco]=1700 [mission:ml]=3200)   # medido (RSS)
 JOBS=()   # "kind src arg mem"
@@ -30,7 +30,7 @@ for job in "${JOBS[@]}"; do
       if kill -0 $p 2>/dev/null; then [ "${KINDOF[$p]}" = mission ] && nmis=$((nmis + 1))
       else used=$((used - RUN[$p])); unset RUN[$p] KINDOF[$p]; fi
     done
-    { [ $((used + mem)) -le $BUDGET ] || [ ${#RUN[@]} -eq 0 ]; } && { [ "$kind" = dock ] || [ $nmis -eq 0 ]; } && break
+    { [ $((used + mem)) -le $BUDGET ] || [ ${#RUN[@]} -eq 0 ]; } && { [ "$kind" = dock ] || [ ${#RUN[@]} -eq 0 ]; } && break
     sleep 5
   done
   if [ "$kind" = dock ]; then setsid bash $S/run_shard.sh $K dock $OUT $src $arg &

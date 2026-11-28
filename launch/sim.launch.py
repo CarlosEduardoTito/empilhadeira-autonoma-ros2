@@ -52,6 +52,10 @@ def generate_launch_description():
     aruco = Node(package='forklift_bot', executable='aruco_detector.py', output='log',
                  parameters=[{'use_sim_time': True}])
 
+    # camada de seguranca: TODO comando (/cmd_vel: Nav2, encaixe, scripts) passa por ela -> /cmd_vel_safe
+    safety = Node(package='forklift_bot', executable='safety_monitor.py', output='screen',
+                  parameters=[{'use_sim_time': True}])
+
     spawners = [
         Node(package='controller_manager', executable='spawner',
              arguments=[name, '--controller-manager', '/controller_manager',
@@ -67,6 +71,6 @@ def generate_launch_description():
         DeclareLaunchArgument('x', default_value='-10.5'),
         DeclareLaunchArgument('y', default_value='13.0'),
         DeclareLaunchArgument('yaw', default_value='0.0'),
-        model_path, share_path, gazebo, rsp, spawn, aruco,
+        model_path, share_path, gazebo, rsp, spawn, aruco, safety,
         RegisterEventHandler(OnProcessExit(target_action=spawn, on_exit=spawners)),
     ])

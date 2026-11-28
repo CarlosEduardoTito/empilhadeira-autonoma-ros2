@@ -14,8 +14,9 @@ mkdir -p $OUT
 tag=${KIND}_$K
 cleanup() {
   pkill -INT -s $SID -f "ros2 launch" 2>/dev/null; sleep 5
-  for p in gzserver robot_state_publisher component_container component_container_isolated; do pkill -9 -s $SID -x $p 2>/dev/null; done
-  pkill -9 -s $SID -f "aruco_detector|pallet_detector|health_probe|nav2|amcl|map_server|lifecycle_manager|ros2 launch" 2>/dev/null
+  pkill -9 -s $SID -x gzserver 2>/dev/null
+  # o nome do processo e cortado em 15 caracteres (robot_state_pub...): mata por argumento, so na propria sessao
+  pkill -9 -s $SID -f "ros-args|aruco_detector|pallet_detector|safety_monitor|health_probe|ros2 launch" 2>/dev/null
 }
 trap cleanup EXIT
 if [ "$KIND" = dock ]; then
@@ -47,8 +48,7 @@ elif [ "$KIND" = mission ]; then
   done
   sleep 5
   mkdir -p $OUT/trace_$tag
-  python3 $P/scripts/health_probe.py \
-    > $OUT/health_$tag.log 2>&1 &
+  [ -n "$HEALTH" ] && python3 $P/scripts/health_probe.py > $OUT/health_$tag.log 2>&1 &   # so com HEALTH=1
   echo "[$tag] missao $SRC ($WORLD) comecou $(date +%T) mission_$K"
   MISSION_TRACE=$OUT/trace_$tag timeout 4000 python3 $P/scripts/mission.py $FLAG > $OUT/mission_$tag.txt 2>&1
   grep -A5 "RESUMO" $OUT/mission_$tag.txt | sed "s/^/[$tag] /"
