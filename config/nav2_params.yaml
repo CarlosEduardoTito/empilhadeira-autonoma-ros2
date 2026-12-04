@@ -102,6 +102,7 @@ local_costmap:
       publish_frequency: 2.0
       global_frame: odom
       robot_base_frame: base_footprint
+      transform_tolerance: 1.0   # padrao 0.3: com a map->odom 0.41 s velha o controller 'chegava' sem andar
       use_sim_time: true
       rolling_window: true
       width: 8
@@ -131,6 +132,7 @@ global_costmap:
       publish_frequency: 1.0
       global_frame: map
       robot_base_frame: base_footprint
+      transform_tolerance: 1.0   # padrao 0.3: com a map->odom 0.41 s velha o controller 'chegava' sem andar
       use_sim_time: true
       resolution: 0.05
       track_unknown_space: true
@@ -182,7 +184,7 @@ behavior_server:
     assisted_teleop: {plugin: nav2_behaviors/AssistedTeleop}
     global_frame: odom
     robot_base_frame: base_footprint
-    transform_tolerance: 0.1
+    transform_tolerance: 0.5   # 0.1 -> 'Current footprint not available' e as recuperacoes falhavam
     use_sim_time: true
     simulate_ahead_time: 2.0
     max_rotational_vel: 0.4

@@ -1,0 +1,11 @@
+# Leitores de /tf em BEST_EFFORT (override de QoS do tf2_ros::TransformListener), passado como --params-file
+# global ao container do Nav2 e ao AMCL. Com os leitores RELIABLE, em ~4 de 7 missoes a CPU de todos os
+# publicadores e leitores de /tf saltava de vez no meio da missao (robot_state_publisher 0 -> 55 %, AMCL 7 -> 68 %,
+# container 50 -> 125 %) e o RTF caia de ~0.78 para ~0.5, sem mudar taxa, publicadores ou assinantes: trafego de
+# reparo do protocolo confiavel. Com BEST_EFFORT: 0 saltos em 4 missoes (03/12). TF a 50 Hz tolera perder amostras.
+/**:
+  ros__parameters:
+    qos_overrides:
+      /tf:
+        subscription:
+          reliability: best_effort

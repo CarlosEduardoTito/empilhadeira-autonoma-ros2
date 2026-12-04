@@ -27,11 +27,33 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(os.path.join(pkg, 'launch', 'sim.launch.py')),
         launch_arguments={'world': LaunchConfiguration('world'), 'gui': LaunchConfiguration('gui')}.items(),
     )
-    nav2 = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(os.path.join(nav2_pkg, 'launch', 'bringup_launch.py')),
-        launch_arguments={'map': LaunchConfiguration('map'), 'use_sim_time': 'true', 'autostart': 'true',
-                          'params_file': os.path.join(pkg, 'config', 'nav2_params.yaml')}.items(),
-    )
+    params = os.path.join(pkg, 'config', 'nav2_params.yaml')
+    tf_remap = [('/tf', 'tf'), ('/tf_static', 'tf_static')]
+    # leitores de /tf BEST_EFFORT no container e no AMCL (ver config/tf_best_effort.yaml)
+    tf_be = ['--ros-args', '--params-file', os.path.join(pkg, 'config', 'tf_best_effort.yaml')]
+    # navegacao do Nav2 no container (como no bringup_launch.py do nav2_bringup)
+    container = Node(package='rclcpp_components', executable='component_container_isolated', name='nav2_container',
+                     arguments=tf_be, parameters=[params, {'autostart': True}], remappings=tf_remap, output='screen')
+    nav2 = [
+        container,
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(os.path.join(nav2_pkg, 'launch', 'navigation_launch.py')),
+            launch_arguments={'use_sim_time': 'true', 'autostart': 'true', 'params_file': params,
+                              'use_composition': 'True', 'container_name': 'nav2_container'}.items(),
+        ),
+    ]
+    # localizacao FORA do container: map_server com o gerenciador de ciclo de vida; o AMCL num processo proprio
+    # (respawn), subido e vigiado pelo localization_watchdog.py, que o mata e relanca se ele parar de publicar
+    # map->odom (o RESET pelo gerenciador podia travar o AMCL e o gerenciador junto)
+    localization = [
+        Node(package='nav2_map_server', executable='map_server', name='map_server', output='screen',
+             parameters=[params, {'yaml_filename': LaunchConfiguration('map')}], remappings=tf_remap),
+        Node(package='nav2_lifecycle_manager', executable='lifecycle_manager', name='lifecycle_manager_localization',
+             output='screen', parameters=[{'use_sim_time': True, 'autostart': True, 'node_names': ['map_server']}]),
+        Node(package='nav2_amcl', executable='amcl', name='amcl', output='screen', respawn=True, respawn_delay=1.0,
+             arguments=tf_be,
+             parameters=[params], remappings=tf_remap),
+    ]
     # mascara de exclusao (vaos de estante e docas) lida pelos costmaps como camada estatica -- ver gen_keepout.py
     keepout = [
         Node(package='nav2_map_server', executable='map_server', name='keepout_mask_server', output='log',
@@ -48,7 +70,7 @@ def generate_launch_description():
              '--weights', os.path.join(pkg, 'ml', 'pallet_pose.pt')],
         output='screen', condition=IfCondition(LaunchConfiguration('ml')),
     )
-    # vigia da localizacao: reinicia o AMCL se ele parar de publicar map->odom (ver localization_watchdog.py)
+    # vigia da localizacao: sobe o AMCL e o relanca se ele parar de publicar map->odom (ver localization_watchdog.py)
     watchdog = Node(package='forklift_bot', executable='localization_watchdog.py', output='screen',
                     parameters=[{'use_sim_time': True}])
     rviz = Node(
@@ -64,5 +86,5 @@ def generate_launch_description():
         DeclareLaunchArgument('world', default_value='market.world'),
         DeclareLaunchArgument('ml', default_value='false'),
         DeclareLaunchArgument('ml_python', default_value=os.path.expanduser('~/ml_venv/bin/python')),
-        sim, nav2, *keepout, detector, watchdog, rviz,
+        sim, *nav2, *localization, *keepout, detector, watchdog, rviz,
     ])
