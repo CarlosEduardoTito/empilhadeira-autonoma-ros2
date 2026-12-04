@@ -30,6 +30,7 @@ BACK_OUTS = [2.2, 2.0, 2.4, 1.8, 2.6, 1.6, 2.8, 3.0]
 SPIN_MARGIN = 0.15
 LOADED_CX = 0.36 + 0.03 + 0.60   # eixo -> centro do palete no fim do encaixe (pegar e guardar), ver docking.py
 NAV_TIMEOUT = 400.0       # s simulados por trecho do Nav2
+FALSE_SUCCESS_M = 0.5     # 'chegou' mais longe que isso do alvo = sucesso falso (repete o trecho)
 ORDERS = [('pallet_3', 'drop_2'),   # estoque junto a parede -> salao
           ('pallet_1', 'drop_1'),   # doca de recebimento -> salao
           ('pallet_6', 'drop_3')]   # salao -> corredor leste
@@ -176,6 +177,16 @@ def main():
     from geometry_msgs.msg import Twist
     n.create_subscription(Twist, '/cmd_vel', lambda m: st.__setitem__('cmd', (m.linear.x, m.angular.z)), 10)
     n.create_subscription(Int32, '/localization/recoveries', lambda m: st.__setitem__('recov', m.data), 10)
+    # diagnostico de trecho que falha: caminho planejado e costmaps (os costmaps publicam com transient_local)
+    from nav_msgs.msg import OccupancyGrid, Path
+    from nav2_msgs.srv import ClearEntireCostmap
+    from rclpy.qos import DurabilityPolicy, QoSProfile
+    n.create_subscription(Path, '/plan', lambda m: st.__setitem__('plan', m), 10)
+    qmap = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+    for cm in ('global_costmap', 'local_costmap'):
+        n.create_subscription(OccupancyGrid, f'/{cm}/costmap', lambda m, cm=cm: st.__setitem__(cm, m), qmap)
+    clear_cli = [n.create_client(ClearEntireCostmap, f'/{cm}/clear_entirely_{cm}')
+                 for cm in ('global_costmap', 'local_costmap')]
     trace_dir = os.environ.get('MISSION_TRACE', os.path.expanduser('~/forklift_out/trace'))
     os.makedirs(trace_dir, exist_ok=True)
     buf = tf2_ros.Buffer()
@@ -208,6 +219,9 @@ def main():
         g = st['gt']
         return g.position.x, g.position.y, yaw_of(g.orientation)
 
+    d.gt_fn = gt_pose     # pose real em cada passo do registro do encaixe
+    LOG_HEADER = 't,falta,e_lat,rumo_graus,congelada,marcador_visto,seguranca,gt_x,gt_y,gt_yaw_graus\n'
+
     def diag(tag, r, gt0, cx, cy):
         """O que da para afirmar sobre o encaixe sem misturar referenciais: quanto a linha da camera mudou
         entre a 1a medida (parado, de longe) e a ultima, e quanto o robo terminou fora dela (odometria).
@@ -220,10 +234,42 @@ def main():
               f"{r.get('rumo_max', 0):.0f} graus | linha congelou faltando {('%.2f m' % fz) if fz is not None else '-'} | "
               f"robo x linha no fim (odometria) {r['e_lat'] * 100:+.1f} cm", flush=True)
         with open(os.path.join(trace_dir, f'{len(os.listdir(trace_dir)):02d}_encaixe_{tag}.csv'), 'w') as fh:
-            fh.write('t,falta,e_lat,rumo_graus,congelada,marcador_visto\n' +
-                     '\n'.join(','.join(map(str, row)) for row in r.get('log', [])) + '\n')
+            fh.write(LOG_HEADER + '\n'.join(','.join(map(str, row)) for row in r.get('log', [])) + '\n')
         return {'linha_mudou_cm': moved * 100, 'e_lat_cm': r['e_lat'] * 100, 'congelou_falta': fz,
                 'rumo_max': r.get('rumo_max')}
+
+    def fail_trace(tag, err):
+        '''Registro do encaixe que falhou (o diag so grava os que terminam): passos do controle + pose real.'''
+        with open(os.path.join(trace_dir, f'{len(os.listdir(trace_dir)):02d}_encaixe_{tag}_FALHA.csv'), 'w') as fh:
+            fh.write(f'# {err}\n' + LOG_HEADER + '\n'.join(','.join(map(str, row)) for row in d.log) + '\n')
+
+    def dock(row, tag, marker, mode):
+        '''Encaixe com uma 2a tentativa: se falhar, grava o registro, recua em linha reta ate o ponto onde o encaixe
+        comecou e refaz o encaixe pela camera. Caso visto: palete raspando no montante do vao. (Voltar pelo Nav2 nao
+        serve: com a estante a ~1 m e o palete nos garfos o RPP acusa "collision ahead" e nao sai do lugar.)'''
+        o0 = d.odom
+
+        def back_to_start():
+            '''Recua ate o ponto onde o encaixe comecou (a pose de aproximacao, onde o robo cabe para girar).'''
+            back = min(2.0, max(0.3, math.hypot(d.odom[0] - o0[0], d.odom[1] - o0[1])))
+            d.retreat(back)
+            return back
+
+        try:
+            return d.follow(marker, mode)
+        except dk.DockError as e:
+            fail_trace(tag, e)
+            row.setdefault('encaixe_2a', []).append(tag)
+            print(f'  [{tag}] encaixe FALHOU ({e}): recuando {back_to_start():.2f} m para a 2a tentativa', flush=True)
+            try:
+                return d.follow(marker, mode)
+            except dk.DockError as e2:
+                fail_trace(f'{tag}_2a', e2)
+                # recuo fixo de 1.5 m (retreat padrao) deixava o robo carregado com a traseira a 10 cm da estante
+                # do outro lado do corredor, e o Nav2 nao conseguia sair dali
+                back_to_start()
+                e2.retreated = True
+                raise
 
     def amcl_error():
         try:
@@ -241,14 +287,51 @@ def main():
         _, gx, gy, gyaw = min(hist, key=lambda h: abs(h[0] - stamp))
         return (math.hypot(ex - gx, ey - gy), math.degrees(wrap(yaw_of(tr.rotation) + hyaw - gyaw)))
 
+    def plan_world():
+        p = st.get('plan')
+        if p is None or not p.poses:
+            return []
+        return [(hx + ch * q.pose.position.x - sh * q.pose.position.y,
+                 hy + sh * q.pose.position.x + ch * q.pose.position.y) for q in p.poses]
+
+    def save_failure(label):
+        """Costmaps + caminho + pose real no instante da falha (para achar a causa depois)."""
+        import numpy as np
+        out = {}
+        for cm in ('global_costmap', 'local_costmap'):
+            m = st.get(cm)
+            if m is not None:
+                out[cm] = np.array(m.data, np.int8).reshape(m.info.height, m.info.width)
+                o = m.info.origin.position
+                out[cm + '_info'] = np.array([m.info.resolution, o.x, o.y, yaw_of(m.info.origin.orientation)])
+        out['plan_world'] = np.array(plan_world())
+        g_ = st['gt']
+        out['gt'] = np.array([g_.position.x, g_.position.y, yaw_of(g_.orientation)])
+        out['home'] = np.array([hx, hy, hyaw])
+        f = os.path.join(trace_dir, f'falha_{label.replace(" ", "_")}.npz')
+        np.savez_compressed(f, **out)
+        print(f'  [diag] costmaps e caminho salvos em {f}', flush=True)
+
+    def clear_costmaps():
+        for c in clear_cli:
+            if c.service_is_ready():
+                fut = c.call_async(ClearEntireCostmap.Request())
+                rclpy.spin_until_future_complete(n, fut, timeout_sec=5)
+
     def nav(label, wx, wy, wyaw, carried=None):
-        """Trecho do Nav2; se falhar e o vigia tiver reiniciado a localizacao no meio, tenta mais uma vez."""
+        """Trecho do Nav2; se falhar, tenta mais uma vez: com a localizacao reiniciada pelo vigia ou, senao, com os
+        costmaps limpos (obstaculo que ja saiu -- uma pessoa -- pode ter ficado marcado e travado o planejador)."""
         r0 = st['recov']
         r = nav_once(label, wx, wy, wyaw, carried)
         if not r['ok'] and st['recov'] > r0:
             print('  [Nav2] o vigia reiniciou a localizacao durante o trecho: tentando de novo', flush=True)
             d.spin(3.0)
             r = nav_once(label + ' (2a tentativa)', wx, wy, wyaw, carried)
+        elif not r['ok']:
+            print('  [Nav2] trecho falhou: limpando os costmaps e tentando de novo', flush=True)
+            clear_costmaps()
+            d.spin(3.0)
+            r = nav_once(label + ' (2a tentativa, costmaps limpos)', wx, wy, wyaw, carried)
         r['recuperacoes'] = st['recov'] - r0
         return r
 
@@ -289,16 +372,29 @@ def main():
                     ax = ay = ayaw = float('nan')
                 gx, gy, gyaw = gt_pose()
                 c_ = st.get('cmd', (0.0, 0.0))
+                pw = plan_world()
+                pl = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pw, pw[1:]))
+                pe = pw[-1] if pw else (float('nan'), float('nan'))
                 trace.append(f'{t_tr - ts:.1f},{gx:.3f},{gy:.3f},{gyaw:.3f},{ax:.3f},{ay:.3f},{ayaw:.3f},'
-                             f'{c_[0]:.3f},{c_[1]:.3f},{(e[0] if e else float("nan")):.3f}')
+                             f'{c_[0]:.3f},{c_[1]:.3f},{(e[0] if e else float("nan")):.3f},'
+                             f'{len(pw)},{pl:.2f},{pe[0]:.2f},{pe[1]:.2f}')
         fname = os.path.join(trace_dir, f'{len(os.listdir(trace_dir)):02d}_{label.replace(" ", "_")}.csv')
         with open(fname, 'w') as fh:
-            fh.write('t,gt_x,gt_y,gt_yaw,amcl_x,amcl_y,amcl_yaw,v,w,amcl_err\n' + '\n'.join(trace) + '\n')
+            fh.write('t,gt_x,gt_y,gt_yaw,amcl_x,amcl_y,amcl_yaw,v,w,amcl_err,plan_n,plan_len,plan_end_x,plan_end_y\n' + '\n'.join(trace) + '\n')
         if not rf.done():
             h.cancel_goal_async()
             status = 'TIMEOUT'
         else:
             status = {4: 'SUCESSO', 5: 'CANCELADO', 6: 'FALHOU'}.get(rf.result().status, str(rf.result().status))
+        g0 = st['gt']
+        off = math.hypot(g0.position.x - wx, g0.position.y - wy)
+        if status == 'SUCESSO' and off > FALSE_SUCCESS_M:
+            # controller_server do Humble: se a TF map->odom falha ao converter o alvo, ele compara o robo com a pose
+            # zero -- com o robo perto da origem da odometria (a base) "chega" sem sair do lugar (missao 30/11)
+            print(f'  [Nav2] respondeu "chegou" com o robo a {off:.1f} m do alvo: sucesso falso', flush=True)
+            status = 'SUCESSO FALSO'
+        if status != 'SUCESSO':
+            save_failure(label)
         d.spin(1.5)                       # deixa o suavizador de velocidade do Nav2 zerar antes do encaixe
         st['rects'] = None
         g_ = st['gt']
@@ -327,7 +423,8 @@ def main():
     t_mission = now()
 
     results = []
-    for pallet, dest in ORDERS:
+    stuck = None      # palete que ficou nos garfos depois de uma ordem que falhou
+    for k, (pallet, dest) in enumerate(ORDERS):
         sn, (sx, sy, syaw) = slot_of(dest)
         row = {'ordem': f'{pallet} -> {dest}', 'ok': False}
         t_order = now()
@@ -342,7 +439,7 @@ def main():
             d.fork_to(0.0)
             p0 = entity(pallet)
             gt0 = gt_pose()
-            r = d.follow(gm.MARKER_ID[pallet], 'pick')
+            r = dock(row, 'pegar', gm.MARKER_ID[pallet], 'pick')
             p1 = entity(pallet)
             row['diag_pegar'] = diag('pegar', r, gt0, p0[0], p0[1])
             d.fork_to(dk.LIFT_H)
@@ -365,7 +462,7 @@ def main():
                 raise dk.DockError('Nav2 nao chegou ao vao')
             # 4. guardar
             gt0 = gt_pose()
-            r = d.follow(gm.MARKER_ID[sn], 'place')
+            r = dock(row, 'guardar', gm.MARKER_ID[sn], 'place')
             row['diag_guardar'] = diag('guardar', r, gt0, sx, sy)
             d.fork_to(0.0)
             d.drive_straight(-backout(sx, sy, syaw, loaded=False), dk.V_DOCK)
@@ -383,14 +480,27 @@ def main():
             d.stop()
             row['erro'] = str(e)
             print(f'  FALHOU: {e}', flush=True)
-            d.retreat()     # recua antes da proxima ordem (nao girar com os garfos no palete)
+            if not getattr(e, 'retreated', False):
+                d.retreat()     # recua antes da proxima ordem (nao girar com os garfos no palete)
         row['palete'] = pallet
         row['t'] = now() - t_order
         print(f"  ordem {'CONCLUIDA' if row['ok'] else 'FALHOU'} em {row['t']:.0f} s simulados", flush=True)
         results.append(row)
+        # Guardar (ou o trecho carregado) que falhou deixa o palete levantado nos garfos: com ele as proximas ordens
+        # nao tem como dar certo (o robo ia ate o proximo palete carregando este e travava; caso visto). Cancela o
+        # resto e volta para a base carregado, para alguem descarregar.
+        if not row['ok'] and entity(pallet)[2] > 0.05:
+            stuck = row['palete_nos_garfos'] = pallet
+            print(f'  {pallet} continua nos garfos: ordens restantes canceladas, voltando para a base carregado',
+                  flush=True)
+            for p2, d2 in ORDERS[k + 1:]:
+                results.append({'ordem': f'{p2} -> {d2}', 'ok': False, 'erro': 'cancelada (palete preso nos garfos)',
+                                'palete': None, 't': 0.0})
+                print(f'\n=== ORDEM {p2} -> {d2}: CANCELADA ===', flush=True)
+            break
 
     print('\n=== VOLTA PARA A BASE ===', flush=True)
-    home = nav('base', *gm.HOME)
+    home = nav('base', *gm.HOME, carried=stuck)
     t_total = now() - t_mission
 
     end = {p: entity(p) for p in PALLET_NAMES}
@@ -401,6 +511,7 @@ def main():
     print('\n===== RESUMO =====')
     print(f'ordens concluidas: {len(ok)}/{len(results)} | volta a base: {home["status"]} | '
           f'tempo total {t_total / 60:.1f} min simulados')
+    print(f"encaixes refeitos (2a tentativa): {sum(len(r.get('encaixe_2a', [])) for r in results)}")
     print(f"Nav2: {sum(v['ok'] for v in navs)}/{len(navs)} trechos, {sum(v.get('len', 0) for v in navs):.0f} m; "
           f"chegada ate {max(v.get('chegada_cm', 0) for v in navs):.0f} cm; AMCL pior {max(v.get('amcl_pior_cm', 0) for v in navs):.1f} cm; "
           f"menor folga real {min(v.get('folga_cm', math.inf) for v in navs):.0f} cm")

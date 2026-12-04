@@ -89,6 +89,7 @@ class Docker:
         self.buf = tf2_ros.Buffer()
         self.tfl = tf2_ros.TransformListener(self.buf, node)
         self.log = []
+        self.gt_fn = None    # pose real (x, y, yaw) para o registro do encaixe; a missao preenche
 
     def _pub(self, t):
         self.cmd.publish(t)
@@ -253,6 +254,7 @@ class Docker:
     def follow(self, marker_id, mode):
         ml = mode == 'pick' and self.pick_source == 'ml'
         freeze = FREEZE_DIST_ML if ml else FREEZE_DIST
+        self.log = []
         mx, my, ma = self.observe(marker_id, mode=mode)
         px, py, h = self._target(mx, my, ma, mode)
         line0, odom0 = (px, py, h), self.odom
@@ -264,7 +266,6 @@ class Docker:
         start_s = (px - x0) * math.cos(h) + (py - y0) * math.sin(h)
         if not 0.3 < start_s < 3.5:
             raise DockError(f'distancia ate o encaixe fora do esperado: {start_s:.2f} m')
-        self.log = []
         while True:
             self._tick()
             x, y, th = self.odom
@@ -304,9 +305,12 @@ class Docker:
             psi_ref = max(-PSI_MAX, min(PSI_MAX, -K_E / K_PSI * e))
             t.angular.z = max(-W_MAX, min(W_MAX, -K_PSI * (psi - psi_ref)))
             self._pub(t)
-            # registro por passo: t, falta, erro lateral, rumo, linha congelada, marcador visto neste passo
+            # registro por passo: t, falta, erro lateral, rumo, linha congelada, marcador visto neste passo,
+            # estado da seguranca, pose real (se a missao passou gt_fn)
+            gt = self.gt_fn() if self.gt_fn else (math.nan,) * 3
             self.log.append((round(self.now() - t0, 2), round(along, 3), round(e, 4), round(math.degrees(psi), 2),
-                             int(frozen), int(m is not None)))
+                             int(frozen), int(m is not None), self.safety,
+                             round(gt[0], 3), round(gt[1], 3), round(math.degrees(gt[2]), 1)))
         self.stop()
         self._mute(None, None, None, None)   # fim do muting
         x, y, th = self.odom
