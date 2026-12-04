@@ -55,6 +55,11 @@ renderização por software.
 - Pacotes: `ros-humble-gazebo-ros-pkgs`, `ros-humble-gazebo-ros2-control`, `ros-humble-ros2-controllers`,
   `ros-humble-navigation2`, `ros-humble-nav2-bringup`, `ros-humble-slam-toolbox`, `ros-humble-xacro`,
   `ros-humble-cv-bridge`, `python3-opencv` (4.5, com `cv2.aruco`)
+- **`ros-humble-tf2` e `ros-humble-tf2-ros` 0.25.24 ou mais novos.** A 0.25.23 tem um deadlock
+  ([ros2/geometry2#992](https://github.com/ros2/geometry2/issues/992)) que trava o listener de TF do costmap
+  local e derrubava cerca de metade das missões. Confira com
+  `dpkg-query -W ros-humble-tf2 ros-humble-tf2-ros` e, se preciso, atualize com
+  `sudo apt install --only-upgrade ros-humble-tf2 ros-humble-tf2-ros`
 - **Só para o detector de ML**, um venv separado, para não mexer no Python do ROS:
 
   ```bash
