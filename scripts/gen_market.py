@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Gera worlds/market.world: atacarejo 40 x 30 m em tamanho real (recebimento, estoque, salao de vendas).
 
-Uso: python3 gen_market.py [saida.world] [--png planta.png] [--check] [--sem-aruco-paletes] [--sem-decor]
+Uso: python3 gen_market.py [saida.world] [--png planta.png] [--check] [--sem-aruco-paletes] [--sem-decor] [--pessoas]
 (--sem-decor: sem a camada visual de gen_decor.py -- piso, produtos, placas, caixas, pessoas; so visual)
 (--sem-aruco-paletes: paletes sem marcador na carga, para pegar pelo detector de ML -> market_ml.world)
+(--pessoas: pessoas animadas andando pelos corredores, ver gen_people.py -> market_ml_pessoas.world)
 Edite as listas/constantes abaixo (nao o .world). Metros, origem no centro; x para leste, y para norte.
 
 Regras de projeto (empilhadeira de 2.76 m com garfos, 1.01 m de largura, gira em torno do eixo dianteiro):
@@ -181,7 +182,7 @@ def box_model(name, x, y, z, sx, sy, sz, material, collision=True):
     </model>"""
 
 
-def write_world(out, pallet_markers=True, decor=True):
+def write_world(out, pallet_markers=True, decor=True, people=False):
     body = ''
     for n, *w in WALLS:
         x, y, sx, sy = wall_rect(*w)
@@ -206,6 +207,9 @@ def write_world(out, pallet_markers=True, decor=True):
         ground, extra, summary = gen_decor.build(sys.modules[__name__])
         print(summary)
     body += extra
+    if people:   # actors animados + corpo com colisao para os lidars
+        import gen_people
+        body += gen_people.sdf()
     world = f"""<?xml version="1.0"?>
 <!-- GERADO por scripts/gen_market.py -- edite o script, nao este arquivo -->
 <sdf version="1.6">
@@ -404,8 +408,9 @@ def main():
     do_check = '--check' in args
     markers = '--sem-aruco-paletes' not in args
     decor = '--sem-decor' not in args
-    args = [a for a in args if a not in ('--check', '--sem-aruco-paletes', '--sem-decor')]
-    write_world(args[0] if args else 'market.world', markers, decor)
+    people = '--pessoas' in args
+    args = [a for a in args if a not in ('--check', '--sem-aruco-paletes', '--sem-decor', '--pessoas')]
+    write_world(args[0] if args else 'market.world', markers, decor, people)
     if png:
         write_png(png)
     if do_check:

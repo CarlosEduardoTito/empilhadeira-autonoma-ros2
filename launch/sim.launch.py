@@ -5,7 +5,7 @@ O padrao e o atacarejo (market.world) com o robo na base (-10.5, 13.0) = gen_mar
 """
 import os
 
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument, IncludeLaunchDescription,
                             RegisterEventHandler)
@@ -28,6 +28,8 @@ def generate_launch_description():
     model_path = AppendEnvironmentVariable('GAZEBO_MODEL_PATH', os.path.join(pkg, 'models'))
     # malhas do robo: package://forklift_bot/meshes/... e resolvido pelo Gazebo como <share>/forklift_bot/meshes
     share_path = AppendEnvironmentVariable('GAZEBO_MODEL_PATH', os.path.dirname(pkg))
+    # libpeople_bodies.so (pessoas animadas visiveis aos lidars, mundos gerados com --pessoas)
+    plugin_path = AppendEnvironmentVariable('GAZEBO_PLUGIN_PATH', os.path.join(get_package_prefix('forklift_bot'), 'lib'))
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(gazebo_ros, 'launch', 'gazebo.launch.py')),
@@ -71,6 +73,6 @@ def generate_launch_description():
         DeclareLaunchArgument('x', default_value='-10.5'),
         DeclareLaunchArgument('y', default_value='13.0'),
         DeclareLaunchArgument('yaw', default_value='0.0'),
-        model_path, share_path, gazebo, rsp, spawn, aruco, safety,
+        model_path, share_path, plugin_path, gazebo, rsp, spawn, aruco, safety,
         RegisterEventHandler(OnProcessExit(target_action=spawn, on_exit=spawners)),
     ])
