@@ -5,8 +5,15 @@ Cenarios (com sim.launch.py rodando; a posicao real serve SO para medir e para m
   parada     pessoa parada no corredor; robo vem a 0.6 m/s -> deve reduzir, parar antes e seguir quando ela sai
   travessia  pessoa cruza o caminho a 1.2 m/s quando as pontas dos garfos estao a 1.6 m da linha dela
   encaixe    pegar o pallet_6: a pessoa entra entre as pontas dos garfos e o palete; depois fica atras na re
-Mede: menor folga pessoa x robo (corpo + garfos/carga), paradas da seguranca, se o robo retomou e terminou.
-Uso: python3 safety_test.py [cenario ...]
+  silencio   o comando para de chegar com o robo a 0.6 m/s (como o Nav2 sem localizacao) -> deve parar sozinho
+  lento      comandos so a cada 0.4 s ate uma pessoa parada -> o monitor reavalia com os scans e para antes
+  lateral:D  pessoa anda 4.2 m de lado (1.2 m/s, perpendicular) ate a faixa do robo, cronometrada para chegar com a
+             origem do robo D metros alem da linha dela se ele seguisse a 0.6 m/s (D -1.5 = bateria na frente;
+             0.5 = meio da lateral; 1.3 = perto da traseira; -2.5 = passaria livre a frente) -- como as pessoas do
+             mercado, que atravessam sem olhar
+Mede: menor folga pessoa x robo (corpo + garfos/carga) e a velocidade do robo nesse instante, paradas da
+seguranca, se o robo retomou e terminou.
+Uso: python3 safety_test.py [cenario ...]   (ex.: lateral:-1.5 lateral:0.5)
 """
 import math
 import os
@@ -108,8 +115,9 @@ class Test:
 
     def track(self):
         c = self.clearance()
-        if c is not None:
-            self.min_clear = min(self.min_clear, c)
+        if c is not None and c < self.min_clear:
+            self.min_clear = c
+            self.v_at_min = abs(self.gt[3])
 
     def spin(self, sec):
         t0 = self.now()
@@ -122,17 +130,21 @@ class Test:
         self.dk.fork_to(0.0)
         self.place('forklift', x, y, yaw, 0.02)
         self.spin(2.0)
-        self.min_clear, self.stops, self.front = 1e9, 0, FRONT_EMPTY
+        self.min_clear, self.stops, self.front, self.v_at_min = 1e9, 0, FRONT_EMPTY, 0.0
 
-    def drive(self, x_end, v=0.6, events=None, timeout=60.0):
-        """Anda para +x (rumo 0) a v ate a frente passar x_end; events(t, robo) move a pessoa."""
+    def drive(self, x_end, v=0.6, events=None, timeout=60.0, period=0.05):
+        """Anda para +x (rumo 0) a v ate a frente passar x_end; events(t, robo) move a pessoa.
+        period: intervalo entre comandos (0.05 = 20 Hz como o Nav2)."""
         t0 = self.now()
         stopped_t, resumed = 0.0, False
+        t_pub = -1e9
         while self.gt is None or self.gt[0] + self.front < x_end:
             th = self.gt[2]
-            t = Twist()
-            t.linear.x, t.angular.z = v, max(-0.3, min(0.3, -2.0 * th - 1.0 * (self.gt[1] - self.y_line)))
-            self.cmd.publish(t)
+            if self.now() - t_pub >= period - 1e-3:
+                t = Twist()
+                t.linear.x, t.angular.z = v, max(-0.3, min(0.3, -2.0 * th - 1.0 * (self.gt[1] - self.y_line)))
+                self.cmd.publish(t)
+                t_pub = self.now()
             self.spin(0.05)
             if events:
                 events(self.now() - t0, self.gt)
@@ -252,12 +264,67 @@ class Test:
         return res
 
 
+    def silencio(self):
+        """Comando a 0.6 m/s por 4 s e depois nenhum: mede quanto o robo anda depois do ultimo comando."""
+        self.y_line = 10.5
+        self.reset(-16.0, self.y_line, 0.0)
+        t0 = self.now()
+        while self.now() - t0 < 4.0:
+            c = Twist()
+            c.linear.x, c.angular.z = 0.6, max(-0.3, min(0.3, -2.0 * self.gt[2] - 1.0 * (self.gt[1] - self.y_line)))
+            self.cmd.publish(c)
+            self.spin(0.05)
+        x_last, v_last, t_last = self.gt[0], self.gt[3], self.now()
+        t_stop = None
+        while self.now() - t_last < 6.0:
+            self.spin(0.05)
+            if t_stop is None and abs(self.gt[3]) < 0.02:
+                t_stop = self.now() - t_last
+        return {'cenario': 'silencio', 'v_no_ultimo_comando': v_last, 'parou_apos_s': t_stop,
+                'andou_depois_cm': (self.gt[0] - x_last) * 100, 'parou': t_stop is not None}
+
+    def lento(self):
+        """Como 'parada', mas com comandos so a cada 0.4 s (abaixo do timeout): quem para e a reavaliacao."""
+        self.y_line = 10.5
+        self.reset(-16.0, self.y_line, 0.0)
+        self.move_person(-11.0, self.y_line)
+        st = {'stop_front': None}
+
+        def ev(t, g):
+            if st['stop_front'] is None and abs(g[3]) < 0.01 and t > 2.0:
+                st['stop_front'] = (-11.0 - R_PERSON) - (g[0] + self.front)
+        ok, stopped = self.drive(-7.5, events=ev, timeout=15.0, period=0.4)
+        return {'cenario': 'lento', 'folga_min_cm': self.min_clear * 100,
+                'parou_a_cm': None if st['stop_front'] is None else st['stop_front'] * 100,
+                'paradas': self.stops, 'tempo_parado_s': stopped}
+
+    def lateral(self, delta):
+        self.y_line = 10.5
+        self.reset(-16.0, self.y_line, 0.0)
+        xc, v_p, y0 = -10.5, 1.2, 5.6
+        y_edge = self.y_line - BODY_HALF - R_PERSON
+        t_arr = (y_edge - y0) / v_p
+        x_trig = xc + delta - 0.6 * t_arr + FRONT_EMPTY      # frente do robo quando a pessoa comeca a andar
+        st = {'t': None}
+
+        def ev(t, g):
+            if st['t'] is None and g[0] + self.front >= x_trig:
+                st['t'] = t
+            if st['t'] is not None:
+                y = y0 + v_p * (t - st['t'])
+                self.move_person(xc, y) if y < 12.5 else (self.person != FAR and self.move_person(*FAR))
+        ok, stopped = self.drive(-7.5, events=ev, timeout=40.0)
+        return {'cenario': f'lateral {delta:+.1f}', 'chegou': ok, 'folga_min_cm': self.min_clear * 100,
+                'v_robo_na_menor_folga': self.v_at_min, 'paradas': self.stops, 'tempo_parado_s': stopped}
+
+
 def main():
     t = Test()
     names = sys.argv[1:] or ['parada', 'travessia', 'encaixe']
     out = []
     for nm in names:
-        r = getattr(t, nm)()
+        nm, _, arg = nm.partition(':')
+        r = getattr(t, nm)(*([float(arg)] if arg else []))
         out.append(r)
         print(' | '.join(f'{k} {v:.1f}' if isinstance(v, float) else f'{k} {v}' for k, v in r.items()), flush=True)
     rclpy.try_shutdown()
