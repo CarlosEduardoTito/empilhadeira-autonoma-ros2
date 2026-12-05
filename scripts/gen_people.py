@@ -4,7 +4,8 @@
 O plugin libpeople_bodies.so (src/people_bodies.cpp) anda com cada pessoa pela rota daqui (acelera, freia, vira
 andando, para nas pausas) e move <nome>_corpo (2 pernas + tronco) junto: os lidars sao do tipo "ray" e nao
 enxergam actors. O corpo usa collide_without_contact: os lidars o veem, mas ele nao empurra o robo nem os paletes.
-ceder=True (padrao): a pessoa para se a empilhadeira estiver no caminho e, depois de 8 s, da meia-volta.
+ceder=True (padrao): a pessoa para se a empilhadeira estiver no caminho e, depois de 8 s, da meia-volta; se ficar
+na faixa de um robo parado, sai para o lado e espera ele passar.
 ceder=False: segue a rota sem olhar o robo (pior caso, usado na avaliacao da seguranca; gen_market --pessoas-sem-ceder).
 
 As rotas foram escolhidas sobre o caminho da missao (P3 -> drop_2, P1 -> drop_1, P6 -> drop_3, volta a base):

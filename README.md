@@ -23,6 +23,8 @@ Projeto acadêmico (UTFPR). Tudo roda em simulação; nada aqui é certificado p
    - **Pegar**: pelo marcador ArUco na carga ou, sem marcador, por um detector YOLO-pose que acha os 4 cantos da face
      de entrada do palete (`scripts/pallet_detector.py`).
    - **Guardar**: pela etiqueta ArUco de endereço na longarina do vão.
+   - **Velocidade**: começa rápido (até 0.25 m/s) e vai freando até 0.06 m/s perto do palete. Assim o encaixe é
+     rápido e continua preciso.
 3. **Elevação por física**: o garfo é comandado por força (PID do `ros2_control`). A carga sobe por contato, sem
    teleporte nem junta fixa.
 4. **Segurança de pessoas** (`scripts/safety_monitor.py`): todo comando de velocidade passa pelo monitor antes de
@@ -32,19 +34,36 @@ Projeto acadêmico (UTFPR). Tudo roda em simulação; nada aqui é certificado p
    - Se um lidar parar de mandar dados, o robô para.
    - Durante o encaixe, só a área do palete-alvo é ignorada.
 5. **Vigia da localização** (`scripts/localization_watchdog.py`): reinicia o AMCL se ele travar.
+6. **Pessoas andando** (`src/people_bodies.cpp`): seis pessoas animadas cruzam os corredores por onde a
+   empilhadeira passa. Os lidars enxergam essas pessoas. Há dois tipos de mundo:
+   - **pessoas que cedem**: param quando o robô está no caminho e saem da frente dele se ele ficar parado;
+   - **pessoas que não cedem**: seguem o caminho delas sem olhar o robô. É o pior caso, usado para testar a
+     segurança.
 
-## Resultados medidos (simulação, mundo decorado, 2026-11-28)
+## Resultados medidos (simulação)
+
+Encaixe e missão sem pessoas:
 
 | teste | resultado |
 |---|---|
-| encaixe por ArUco (3 paletes x 3 erros iniciais) | 9/9; palete x garfos <= 0.5 cm; erro ao guardar <= 0.8 cm |
-| encaixe por ML, paletes sem marcador | 9/9; palete x garfos <= 0.7 cm; erro ao guardar <= 0.7 cm |
-| missão completa (3 ordens + volta à base, ~203 m) | 7/7 rodadas com 3/3 ordens (4 por ML, 3 por ArUco), rodando sozinha |
-| pessoa parada / cruzando / no encaixe / atrás na ré | parou com folga de 72 / 58 / 19 / 20 cm e retomou |
-| detector de ML (300 imagens fora do treino) | 209/209 faces, 0 falsos; pose a 2-6 m com p95 <= 0.8 cm e 1.3° |
+| encaixe por ArUco (3 paletes x 3 erros iniciais) | 9/9 certos; erro ao pegar <= 0.5 cm; erro ao guardar <= 1.0 cm |
+| encaixe por ML, paletes sem marcador | 9/9 certos; erro ao pegar <= 0.6 cm; erro ao guardar <= 0.9 cm |
+| missão completa (3 ordens + volta à base, ~203 m) | 7/7 rodadas completas (4 por ML, 3 por ArUco), antes do encaixe novo |
+| pessoa parada / cruzando / no encaixe / atrás na ré | parou com folga de 72 / 58 / 19 / 20 cm e voltou a andar |
+| detector de ML (300 imagens fora do treino) | achou 209/209 paletes, 0 alarmes falsos; erro p95 <= 0.8 cm e 1.3° |
 
-A posição real do simulador serve só para medir; o robô não a usa. Os detalhes, os bugs encontrados e as
-decisões de projeto estão em [docs/design.md](docs/design.md).
+Missão completa por ML com seis pessoas andando (dezembro de 2026):
+
+| | pessoas que não cedem (3 missões) | pessoas que cedem (2 missões) |
+|---|---|---|
+| missões completas | 3 de 3 | 2 de 2 |
+| duração da missão | 12.7 a 12.8 min | 11.3 a 11.6 min |
+| tempo parado por segurança | 90 a 97 s | 9 a 25 s |
+| erro ao pegar / ao guardar | <= 0.5 cm / <= 0.6 cm | <= 0.3 cm / <= 1.0 cm |
+| toque entre pessoa e robô | só com o robô parado ou quase parado (a pessoa anda até ele) | nenhum; menor folga 14 cm |
+
+Os erros e folgas são medidos com a posição real do simulador. O robô não usa essa posição. Detalhes, bugs
+encontrados e decisões de projeto estão em [docs/design.md](docs/design.md).
 
 ## Requisitos
 
@@ -102,6 +121,14 @@ ros2 launch forklift_bot nav.launch.py ml:=true world:=market_ml.world
 python3 ~/ros2_ws/src/forklift_bot/scripts/mission.py --ml
 ```
 
+A mesma missão com seis pessoas andando. Troque o mundo por `market_ml_pessoas_sem_ceder.world` para pessoas
+que não cedem:
+
+```bash
+ros2 launch forklift_bot nav.launch.py ml:=true world:=market_ml_pessoas.world
+python3 ~/ros2_ws/src/forklift_bot/scripts/mission.py --ml
+```
+
 Outros launches:
 
 | launch | para quê |
@@ -122,6 +149,7 @@ Cada teste mede contra a posição real do simulador e imprime um resumo.
 | `python3 scripts/eval_docking.py` (`sim.launch.py`) | pegar e guardar 3 paletes com erros iniciais de propósito; `PICK_SOURCE=ml` para o detector |
 | `python3 scripts/safety_test.py [parada travessia encaixe]` (`sim.launch.py`) | pessoa simulada na frente, cruzando, no encaixe e atrás na ré |
 | `python3 scripts/eval_nav.py` (`nav.launch.py`) | precisão de chegada do Nav2 e erro do AMCL |
+| `python3 scripts/eval_people.py SAIDA.json` (junto com a missão num mundo com pessoas) | menor folga até cada pessoa, toques e tempo parado; grava ao receber Ctrl+C |
 | `python3 scripts/eval_lift.py` (`lift_test.launch.py`) | elevação de 500/1000 kg: altura, escorregamento, inclinação |
 | `~/ml_venv/bin/python scripts/eval_pallet_pose.py ml/pallet_pose.pt DATASET` | detector de ML em imagens fora do treino (dataset do `gen_pallet_dataset.py`) |
 | `bash scripts/par_tests.sh` | bateria inteira sem janelas: encaixes em simulações paralelas, missões sozinhas depois |
@@ -133,7 +161,9 @@ estimada couber em `MEM_MB`, que por padrão vale 6500. As saídas ficam em `~/f
 
 ```
 urdf/       empilhadeira (xacro): rodas, mastro, garfo por força, câmera, lidar do mapa e 3 lidars de segurança
-worlds/     market.world (com ArUco), market_ml.world (paletes sem marcador), lift_test.world
+worlds/     market.world (com ArUco), market_ml.world (paletes sem marcador), lift_test.world,
+            market_ml_pessoas.world e market_ml_pessoas_sem_ceder.world (com pessoas)
+src/        plugin do Gazebo que faz as pessoas andarem (people_bodies.cpp)
 maps/       mapa do SLAM + máscara dos vãos (keepout)
 config/     Nav2, SLAM e controladores
 launch/     sim, nav, slam, lift_test
@@ -145,9 +175,18 @@ meshes/     malhas do robô e do cenário (geradas por script)
 docs/       design.md (decisões, medições, bugs encontrados) e imagens
 ```
 
-Os mundos e as malhas são gerados por script. Para recriá-los, use `python3 scripts/gen_market.py` (com a opção
-`--sem-aruco-paletes` para o `market_ml.world`) e `python3 scripts/gen_meshes.py`. A decoração do atacarejo é só
-visual e não tem colisão, então não muda o lidar, o mapa nem o Nav2.
+Os mundos e as malhas são gerados por script. Para recriar um mundo, entre na pasta `worlds/` e rode:
+
+| para gerar | comando |
+|---|---|
+| `market.world` | `python3 ../scripts/gen_market.py` |
+| `market_ml.world` | `python3 ../scripts/gen_market.py market_ml.world --sem-aruco-paletes` |
+| `market_ml_pessoas.world` | `python3 ../scripts/gen_market.py market_ml_pessoas.world --sem-aruco-paletes --pessoas` |
+| `market_ml_pessoas_sem_ceder.world` | `python3 ../scripts/gen_market.py market_ml_pessoas_sem_ceder.world --sem-aruco-paletes --pessoas-sem-ceder` |
+
+As malhas são recriadas com `python3 scripts/gen_meshes.py`.
+
+A decoração do atacarejo é só visual e não tem colisão. Ela não muda o lidar, o mapa nem o Nav2.
 
 ## Limitações
 
@@ -163,8 +202,9 @@ visual e não tem colisão, então não muda o lidar, o mapa nem o Nav2.
 - **Detector de ML**: treinado e testado só em imagens sintéticas do Gazebo. Numa câmera real precisaria de imagens
   reais ou de randomização de domínio. Só reconhece paletes no chão.
 - **Ordens**: só no nível do chão. Guardar sempre depende da etiqueta ArUco da longarina.
-- **Nav2 com alguém parado no caminho**: não testado. O robô fica parado, o que é seguro, mas o trecho pode falhar
-  por falta de progresso.
+- **Pessoa parada no caminho por muito tempo**: o robô espera parado, o que é seguro. Nas 5 missões com pessoas
+  todos os trechos terminaram, mas uma espera longa pode fazer o Nav2 desistir do trecho.
+- **Pessoas simuladas**: andam por rotas fixas. Pessoas reais são menos previsíveis.
 
 ## Licença
 
