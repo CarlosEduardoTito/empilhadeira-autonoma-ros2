@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Pessoas andando no atacarejo: actors animados do Gazebo (walk.dae) + um corpo invisivel com colisao por pessoa.
 
-Os lidars sao do tipo "ray" (por colisao) e nao enxergam actors; o plugin libpeople_bodies.so (src/people_bodies.cpp)
-move <nome>_corpo (2 pernas + tronco) para a pose do actor a cada passo. O corpo usa collide_without_contact: os
-lidars o veem, mas ele nao empurra o robo nem os paletes (as pessoas seguem um roteiro fixo e nao desviam).
+O plugin libpeople_bodies.so (src/people_bodies.cpp) anda com cada pessoa pela rota daqui (acelera, freia, vira
+andando, para nas pausas) e move <nome>_corpo (2 pernas + tronco) junto: os lidars sao do tipo "ray" e nao
+enxergam actors. O corpo usa collide_without_contact: os lidars o veem, mas ele nao empurra o robo nem os paletes.
+ceder=True (padrao): a pessoa para se a empilhadeira estiver no caminho e, depois de 8 s, da meia-volta.
+ceder=False: segue a rota sem olhar o robo (pior caso, usado na avaliacao da seguranca; gen_market --pessoas-sem-ceder).
 
 As rotas foram escolhidas sobre o caminho da missao (P3 -> drop_2, P1 -> drop_1, P6 -> drop_3, volta a base):
 travessias dos corredores que o robo usa, uma pessoa andando ao lado do caminho e uma que para no corredor.
@@ -15,8 +17,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-WALK_V = 1.1     # m/s (passo normal)
-TURN_S = 0.8     # s para virar no lugar
+WALK_V = 1.1     # m/s (passo normal; cada pessoa tem o seu em SPEED)
+TURN_S = 0.8     # s para virar no lugar (so na estimativa do ciclo do --check)
+SPEED = {'pessoa_1': 1.15, 'pessoa_2': 1.0, 'pessoa_3': 1.25, 'pessoa_4': 1.05, 'pessoa_5': 1.2, 'pessoa_6': 0.95}
 R_BODY = 0.20    # raio usado na verificacao das rotas
 
 # (nome, [(x, y, pausa em s ao chegar), ...]) -- vai pelos pontos e volta pelo mesmo caminho, em laco
@@ -55,16 +58,15 @@ def trajectory(pts):
 
 
 def actor(name, pts):
-    wps = ''.join(f'\n          <waypoint><time>{t:.2f}</time><pose>{x:.3f} {y:.3f} 0 0 0 {yaw:.4f}</pose></waypoint>'
-                  for t, x, y, yaw in trajectory(pts))
+    """Actor sem roteiro: o plugin define a pose e o quadro da animacao (custom trajectory)."""
+    yaw = math.atan2(pts[1][1] - pts[0][1], pts[1][0] - pts[0][0])
     return f"""
     <actor name="{name}">
+      <pose>{pts[0][0]} {pts[0][1]} 1.0 1.5708 0 {yaw + math.pi / 2:.4f}</pose>
       <skin><filename>walk.dae</filename><scale>1.0</scale></skin>
       <animation name="walking"><filename>walk.dae</filename><scale>1.0</scale><interpolate_x>true</interpolate_x></animation>
-      <script><loop>true</loop><auto_start>true</auto_start>
-        <trajectory id="0" type="walking" tension="1">{wps}
-        </trajectory>
-      </script>
+      <animation name="standing"><filename>stand.dae</filename><scale>1.0</scale></animation>
+      <script><loop>true</loop><auto_start>true</auto_start></script>
     </actor>"""
 
 
@@ -78,8 +80,12 @@ def body(name, x, y):
     </link></model>"""
 
 
-def sdf():
-    out = '\n    <plugin name="people_bodies" filename="libpeople_bodies.so"/>'
+def sdf(ceder=True):
+    rotas = ''.join(f'\n      <pessoa nome="{name}" v="{SPEED.get(name, WALK_V)}">'
+                    + '  '.join(f'{x} {y} {p}' for x, y, p in pts) + '</pessoa>' for name, pts in ROUTES)
+    out = (f'\n    <plugin name="people_bodies" filename="libpeople_bodies.so">'
+           f'\n      <robo>forklift</robo><ceder>{str(ceder).lower()}</ceder><espera_max>8</espera_max>{rotas}'
+           f'\n    </plugin>')
     for name, pts in ROUTES:
         out += body(name, pts[0][0], pts[0][1]) + actor(name, pts)
     return out

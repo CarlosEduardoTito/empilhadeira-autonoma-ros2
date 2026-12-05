@@ -4,7 +4,9 @@
 Uso: python3 gen_market.py [saida.world] [--png planta.png] [--check] [--sem-aruco-paletes] [--sem-decor] [--pessoas]
 (--sem-decor: sem a camada visual de gen_decor.py -- piso, produtos, placas, caixas, pessoas; so visual)
 (--sem-aruco-paletes: paletes sem marcador na carga, para pegar pelo detector de ML -> market_ml.world)
-(--pessoas: pessoas animadas andando pelos corredores, ver gen_people.py -> market_ml_pessoas.world)
+(--pessoas: pessoas animadas andando pelos corredores, ver gen_people.py -> market_ml_pessoas.world; elas param
+ quando a empilhadeira esta no caminho. --pessoas-sem-ceder: seguem a rota sem olhar o robo, pior caso da
+ avaliacao de seguranca -> market_ml_pessoas_sem_ceder.world)
 Edite as listas/constantes abaixo (nao o .world). Metros, origem no centro; x para leste, y para norte.
 
 Regras de projeto (empilhadeira de 2.76 m com garfos, 1.01 m de largura, gira em torno do eixo dianteiro):
@@ -209,7 +211,7 @@ def write_world(out, pallet_markers=True, decor=True, people=False):
     body += extra
     if people:   # actors animados + corpo com colisao para os lidars
         import gen_people
-        body += gen_people.sdf()
+        body += gen_people.sdf(ceder=people != 'sem_ceder')
     world = f"""<?xml version="1.0"?>
 <!-- GERADO por scripts/gen_market.py -- edite o script, nao este arquivo -->
 <sdf version="1.6">
@@ -408,8 +410,9 @@ def main():
     do_check = '--check' in args
     markers = '--sem-aruco-paletes' not in args
     decor = '--sem-decor' not in args
-    people = '--pessoas' in args
-    args = [a for a in args if a not in ('--check', '--sem-aruco-paletes', '--sem-decor', '--pessoas')]
+    people = 'sem_ceder' if '--pessoas-sem-ceder' in args else '--pessoas' in args
+    args = [a for a in args if a not in ('--check', '--sem-aruco-paletes', '--sem-decor', '--pessoas',
+                                         '--pessoas-sem-ceder')]
     write_world(args[0] if args else 'market.world', markers, decor, people)
     if png:
         write_png(png)
