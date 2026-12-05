@@ -52,7 +52,7 @@ def patch(p):
         'rotate_to_heading_angular_vel': W_MAX, 'use_rotate_to_heading': True, 'rotate_to_heading_min_angle': 0.6,
         'max_angular_accel': ACC_W,
         'transform_tolerance': 0.3,
-        'min_approach_linear_velocity': 0.05, 'approach_velocity_scaling_dist': 1.2,
+        'min_approach_linear_velocity': 0.15, 'approach_velocity_scaling_dist': 0.6,   # era 0.05 / 1.2: rastejava o ultimo 1.2 m
         'use_collision_detection': True, 'max_allowed_time_to_collision_up_to_carrot': 1.5,
         'use_regulated_linear_velocity_scaling': True, 'use_cost_regulated_linear_velocity_scaling': False,
         'regulated_linear_scaling_min_radius': 2.0, 'regulated_linear_scaling_min_speed': 0.15,

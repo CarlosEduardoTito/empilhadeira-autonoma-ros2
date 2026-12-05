@@ -33,9 +33,15 @@ PICK_GAP = 0.03           # carro para a 3 cm da face da carga
 LOADED_CX = CARRIAGE_FACE + PICK_GAP + 0.60   # centro do palete carregado (nominal)
 LABEL_TO_SLOT = 0.60 - 0.0485                 # da etiqueta (4.85 cm dentro da face) ate o centro do vao
 LIFT_H = 0.15
-V_DOCK, V_SLOW = 0.12, 0.06
+V_DOCK, V_SLOW = 0.12, 0.06   # V_DOCK: velocidade de referencia dos ganhos; V_SLOW: piso no fim do encaixe
+# perfil do encaixe: acelera ate V_MAX_DOCK e freia com A_DEC de modo a chegar ao ponto final a V_SLOW, como um
+# operador faria (antes: 0.12 m/s constantes e 0.06 nos ultimos 25 cm, ~20 s para 2.2 m)
+V_MAX_DOCK, A_ACC, A_DEC = 0.25, 0.25, 0.10
+V_BACK = 0.25             # re para tirar os garfos (antes 0.12)
+FORK_S, FORK_TOL, FORK_SETTLE = 2.0, 0.008, 0.6   # garfo: tempo da trajetoria, tolerancia, espera p/ a carga assentar
 W_MAX = 0.35
-K_PSI, K_E = 1.6, 8.0     # dinamica do erro lateral: s^2 + K_PSI s + v K_E (wn ~1 rad/s, amortecida)
+K_PSI, K_E = 1.6, 8.0     # dinamica do erro lateral: s^2 + K_PSI s + v K_E (wn ~1 rad/s, amortecida) a V_DOCK;
+                          # K_E e escalado por V_DOCK/v para manter v*K_E (mesma dinamica no tempo) a qualquer v
 FREEZE_DIST = 1.15        # m entre eixo e marcador: abaixo disso a linha nao e mais atualizada
 PSI_MAX = 0.30            # rad (17 graus): maior desvio de rumo ao corrigir erro lateral (marcador fica no quadro)
 STUCK_S = 25.0
@@ -207,11 +213,21 @@ class Docker:
         a = math.atan2(sum(math.sin(g[2]) for g in got), sum(math.cos(g[2]) for g in got))
         return x, y, a
 
-    def fork_to(self, h, secs=3.0):
+    def fork_to(self, h, secs=FORK_S):
+        """Move o garfo e espera chegar (+ FORK_SETTLE para a carga assentar). Antes esperava sempre secs + 2 s,
+        inclusive quando o garfo ja estava na altura (5 s parados no inicio de cada pegar)."""
+        if abs(self.fork - h) < FORK_TOL:
+            return
         msg = JointTrajectory(joint_names=['fork_joint'])
-        msg.points = [JointTrajectoryPoint(positions=[h], time_from_start=Duration(sec=int(secs)))]
+        msg.points = [JointTrajectoryPoint(positions=[h], time_from_start=Duration(sec=int(secs),
+                                                                                  nanosec=int(secs % 1 * 1e9)))]
         self.traj.publish(msg)
-        self.spin(secs + 2.0)
+        t0 = self.now()
+        while self.now() - t0 < secs + 2.0:
+            rclpy.spin_once(self.n, timeout_sec=0.02)
+            if self.now() - t0 > secs and abs(self.fork - h) < FORK_TOL:
+                break
+        self.spin(FORK_SETTLE)
         if abs(self.fork - h) > 0.02:
             raise DockError(f'garfo em {self.fork:.3f} m, pedido {h:.3f} m')
 
@@ -266,6 +282,7 @@ class Docker:
         start_s = (px - x0) * math.cos(h) + (py - y0) * math.sin(h)
         if not 0.3 < start_s < 3.5:
             raise DockError(f'distancia ate o encaixe fora do esperado: {start_s:.2f} m')
+        v_cmd = V_SLOW
         while True:
             self._tick()
             x, y, th = self.odom
@@ -298,11 +315,15 @@ class Docker:
                 self._mute(None, None, None, None)
                 raise DockError('encaixe nao terminou (travado?)')
             t = Twist()
-            t.linear.x = V_DOCK if along > 0.25 else V_SLOW
+            if self.safety == 'parado':
+                v_cmd = V_SLOW                         # segurado pela seguranca: retoma devagar
+            v_cmd = min(V_MAX_DOCK, math.sqrt(V_SLOW ** 2 + 2 * A_DEC * max(0.0, along)), v_cmd + A_ACC * CTRL_DT)
+            t.linear.x = v_cmd
             # rumo de referencia limitado: com erro grande o robo virava ate ~45 graus, a etiqueta saia do quadro
             # (camera +-34 graus) e a linha congelava cedo, na estimativa de longe (guardar com 10-13 cm de erro).
-            # Com |e| < PSI_MAX*K_PSI/K_E (6 cm) a lei e a mesma de antes: -K_PSI*psi - K_E*e
-            psi_ref = max(-PSI_MAX, min(PSI_MAX, -K_E / K_PSI * e))
+            # Com |e| < PSI_MAX*K_PSI/k_e a lei e -K_PSI*psi - k_e*e, com k_e*v constante
+            k_e = K_E * V_DOCK / v_cmd
+            psi_ref = max(-PSI_MAX, min(PSI_MAX, -k_e / K_PSI * e))
             t.angular.z = max(-W_MAX, min(W_MAX, -K_PSI * (psi - psi_ref)))
             self._pub(t)
             # registro por passo: t, falta, erro lateral, rumo, linha congelada, marcador visto neste passo,
@@ -336,7 +357,7 @@ class Docker:
         garfos dentro do palete/vao. Erros aqui so param o robo."""
         self._mute(None, None, None, None)
         try:
-            self.drive_straight(-dist, V_DOCK)
+            self.drive_straight(-dist, V_BACK)
         except DockError:
             self.stop()
 
@@ -344,11 +365,11 @@ class Docker:
         self.fork_to(0.0)
         r = self.follow(marker_id, 'pick')
         self.fork_to(LIFT_H)
-        self.drive_straight(-back_out, V_DOCK)
+        self.drive_straight(-back_out, V_BACK)
         return r
 
     def place(self, marker_id, back_out=1.3):
         r = self.follow(marker_id, 'place')
         self.fork_to(0.0)
-        self.drive_straight(-back_out, V_DOCK)
+        self.drive_straight(-back_out, V_BACK)
         return r
