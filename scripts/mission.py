@@ -451,7 +451,7 @@ def main():
                   f"palete x garfos {fy * 100:+.1f} cm (encaixe comecou a {r['start']:.2f} m)", flush=True)
             if row['pegar']['subiu_cm'] < 5:
                 raise dk.DockError('palete nao subiu')
-            d.drive_straight(-backout(px, py, pyaw, loaded=True), dk.V_DOCK)
+            d.drive_straight(-backout(px, py, pyaw, loaded=True), dk.V_BACK)
             rel0 = robot_frame(*entity(pallet)[:2])[:2]
             # 3. carregado ate o vao
             row['nav2'] = nav(f'carregado ate {dest}', *approach(sx, sy, syaw, loaded=True), carried=pallet)
@@ -465,7 +465,7 @@ def main():
             r = dock(row, 'guardar', gm.MARKER_ID[sn], 'place')
             row['diag_guardar'] = diag('guardar', r, gt0, sx, sy)
             d.fork_to(0.0)
-            d.drive_straight(-backout(sx, sy, syaw, loaded=False), dk.V_DOCK)
+            d.drive_straight(-backout(sx, sy, syaw, loaded=False), dk.V_BACK)
             p3 = entity(pallet)
             c, s = math.cos(syaw), math.sin(syaw)
             ex, ey = p3[0] - sx, p3[1] - sy

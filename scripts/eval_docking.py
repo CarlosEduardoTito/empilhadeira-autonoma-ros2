@@ -108,7 +108,7 @@ def main():
                 row['palete_rumo'] = math.degrees(dk.wrap(p2[3] - gyaw)) % 180
                 row['palete_rumo'] = min(row['palete_rumo'], 180 - row['palete_rumo'])
                 row['pick_ctrl'] = r
-                d.drive_straight(-BACK_OUT, dk.V_DOCK)
+                d.drive_straight(-BACK_OUT, dk.V_BACK)
                 # ---- andar ate o vao vizinho (no teste; na missao isso e o Nav2)
                 dx, dy, _ = gm.SLOTS[dest]
                 _, side, _ = robot_frame(st['gt'].position.x + (dx - hx), st['gt'].position.y + (dy - hy))
@@ -118,7 +118,7 @@ def main():
                 # ---- guardar
                 r = d.follow(gm.MARKER_ID[dest], 'place')
                 d.fork_to(0.0)
-                d.drive_straight(-BACK_OUT, dk.V_DOCK)
+                d.drive_straight(-BACK_OUT, dk.V_BACK)
                 p3 = pose(pallet)
                 yaw_slot = gm.SLOTS[dest][2]
                 c, s = math.cos(yaw_slot), math.sin(yaw_slot)

@@ -136,7 +136,9 @@ class Docker:
         while self.now() - t0 < secs:
             rclpy.spin_once(self.n, timeout_sec=0.02)
 
-    def stop(self, settle=1.0):
+    def stop(self, settle=0.3):
+        # settle: espera depois de zerar o comando (era 1.0 s). Rodas a 3 rad/s^2 (0.54 m/s^2): o robo para em
+        # ~0.1 s no fim do encaixe (0.06 m/s) e em ~0.5 s depois da re (0.25 m/s); 5 passos + 0.3 s cobrem isso
         for _ in range(5):
             self._pub(Twist())
             self._tick()
