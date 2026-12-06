@@ -9,8 +9,9 @@ Por ordem:
 No fim volta para a base. O robo usa SO Nav2/AMCL, camera e odometria; a posicao real (/ground_truth,
 /gazebo/get_entity_state) serve SO para medir.
 
-Uso: com nav.launch.py rodando -> python3 mission.py
-     python3 mission.py --check    (so confere as poses de aproximacao na planta, sem ROS)
+Uso: com nav.launch.py rodando -> python3 mission.py [--ml] [--curta]
+     python3 mission.py --check [--curta]   (so confere as poses de aproximacao na planta, sem ROS)
+     --curta: ordens no estoque, perto da base (ORDERS_CURTAS)
 """
 import math
 import os
@@ -22,11 +23,12 @@ import gen_market as gm  # noqa: E402
 import pallet_models as pm  # noqa: E402
 
 # Aproximacao = pre-encaixe recuado ~1 m (o encaixe corrige o erro do Nav2 nesse trecho) e re depois de
-# pegar/guardar ~2.2 m. Os dois pontos sao escolhidos POR ALVO: o robo gira no lugar ali (Nav2), entao o circulo de
+# pegar/guardar so o necessario para girar (ver backout). Os dois pontos sao escolhidos POR ALVO: o robo gira no lugar ali (Nav2), entao o circulo de
 # giro (1.49 m vazio, 1.70 m carregado) precisa de folga. Com 1 m fixo, no corredor leste (4.2 m) a frente do
 # palete passou a 5 cm da parede girando. Preferencia: o mais perto do nominal com folga >= SPIN_MARGIN.
 APPROACH_BACKS = [1.0, 0.9, 1.1, 0.8, 1.2, 0.7, 1.3, 0.6, 1.4, 0.5, 1.5, 0.4, 1.6, 0.3]
-BACK_OUTS = [2.2, 2.0, 2.4, 1.8, 2.6, 1.6, 2.8, 3.0]
+BACK_OUTS = [round(1.0 + 0.1 * i, 1) for i in range(21)]   # 1.0 a 3.0 m, da menor para a maior
+BACKOUT_MARGIN = 0.20     # folga de giro (footprint do Nav2) pedida depois da re; aproximacoes usam SPIN_MARGIN
 SPIN_MARGIN = 0.15
 LOADED_CX = 0.36 + 0.03 + 0.60   # eixo -> centro do palete no fim do encaixe (pegar e guardar), ver docking.py
 NAV_TIMEOUT = 400.0       # s simulados por trecho do Nav2
@@ -34,6 +36,12 @@ FALSE_SUCCESS_M = 0.5     # 'chegou' mais longe que isso do alvo = sucesso falso
 ORDERS = [('pallet_3', 'drop_2'),   # estoque junto a parede -> salao
           ('pallet_1', 'drop_1'),   # doca de recebimento -> salao
           ('pallet_6', 'drop_3')]   # salao -> corredor leste
+# --curta: as 3 ordens no estoque, perto da base (~57 m em linha reta contra ~150 m), em 3 corredores diferentes
+ORDERS_CURTAS = [('pallet_2', 'rackN_f0_b0_s1'),   # doca 2 -> estante N
+                 ('pallet_5', 'rackM_f1_b2_s0'),   # estante N -> estante M, do outro lado do corredor
+                 ('pallet_4', 'rackS_f0_b2_s0')]   # estante M -> estante S, no corredor de baixo
+if '--curta' in sys.argv:
+    ORDERS = ORDERS_CURTAS
 LOADED_FRONT = 0.36 + 0.03 + pm.PALLET_X   # frente do palete carregado (frame do eixo dianteiro)
 PALLET_NAMES = [p[0] for p in gm.PALLETS]
 
@@ -85,10 +93,24 @@ def approach(x, y, yaw, loaded=False, info=False):
 
 
 def backout(x, y, yaw, loaded, info=False):
-    """Distancia de re depois do encaixe (pegar: sai carregado; guardar: sai vazio)."""
+    """Distancia de re depois do encaixe (pegar: sai carregado; guardar: sai vazio): a MENOR re cujo circulo de giro
+    tem folga >= BACKOUT_MARGIN; se nenhuma tem, a de maior folga. Antes era 2.2 m quase sempre, mas 1.3-1.7 m ja
+    bastam e, em corredor estreito, 2.2 m levava o robo para perto da estante do outro lado (folga 16 cm x 46 cm)."""
+    # o giro depois da re e feito pelo Nav2, cujo footprint e SEMPRE o carregado (frente 1.60 m), entao o raio e
+    # R_LOADED mesmo saindo vazio (com R_EMPTY a re de 1.4 m dava "25 cm" que para o Nav2 eram ~4 cm: o Spin e o
+    # RPP acusaram colisao e o robo nao saiu do lugar)
     ay = gm.pre_pick(x, y, yaw)[2]
-    k, c = spot(x, y, ay, [LOADED_CX + b for b in BACK_OUTS], gm.R_LOADED if loaded else gm.R_EMPTY)
-    return (k - LOADED_CX, c) if info else k - LOADED_CX
+    R = gm.R_LOADED
+    best = None
+    for b in BACK_OUTS:
+        k = LOADED_CX + b
+        c = gm.circle_clear(x - k * math.cos(ay), y - k * math.sin(ay), R, spin_rects())[0]
+        if c >= BACKOUT_MARGIN:
+            best = (b, c)
+            break
+        if best is None or c > best[1]:
+            best = (b, c)
+    return best if info else best[0]
 
 
 def clear(x, y, yaw, rects, front):
@@ -131,7 +153,7 @@ def check():
               f'   pegar  : aproximacao +{b1:.1f} m (contorno {d1 * 100:.0f} cm de {w1}; giro vazio {g1 * 100:.0f} cm) | '
               f're {r1:.1f} m (giro carregado {gr1 * 100:.0f} cm)\n'
               f'   guardar: aproximacao +{b2:.1f} m (contorno {d2 * 100:.0f} cm de {w2}; giro carregado {g2 * 100:.0f} cm) | '
-              f're {r2:.1f} m (giro vazio {gr2 * 100:.0f} cm)')
+              f're {r2:.1f} m (giro com footprint do Nav2 {gr2 * 100:.0f} cm)')
         # circulo de giro = giro de 360 graus (conservador: o Nav2 gira no maximo 180). Abaixo da meta so avisa;
         # abaixo do footprint_padding do Nav2 (5 cm) reprova.
         g = min(g1, gr1, g2, gr2)

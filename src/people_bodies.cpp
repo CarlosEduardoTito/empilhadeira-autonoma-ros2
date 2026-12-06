@@ -41,6 +41,11 @@ constexpr double kLane = 2.5;         // m: faixa do robo a frente/atras do cont
 constexpr double kAtrapalha = 2.0;    // s atrapalhando um robo parado antes de sair da frente
 constexpr double kLado = 0.45;        // m alem do contorno+folga para onde ela se afasta de lado
 constexpr double kLadoMax = 20.0;     // s: se o robo continua ali, volta a rota mesmo assim (se livre)
+// circulo varrido pelo robo girando no lugar em torno do eixo: frente com palete (1.60, 0.505) -> 1.68 m.
+// A faixa (kLane) nao cobre quem esta ao lado da frente: a pessoa ficava dentro do giro, a seguranca parava o
+// giro e os dois esperavam (caso visto: ~2 min parado na aproximacao do pallet_6).
+constexpr double kGiro = 1.68;
+constexpr double kGiroFora = kGiro + kMargin + 0.20;   // m do eixo para onde ela sai, pela propria rota
 
 double Wrap(double a) {return std::atan2(std::sin(a), std::cos(a));}
 
@@ -58,6 +63,7 @@ struct Pessoa
   // passo para o lado quando atrapalha o robo parado
   bool desvio = false;
   double ax = 0, ay = 0, atrapalha = 0, no_lado = 0;
+  double rx0 = 0, ry0 = 0;   // onde estava o eixo do robo quando ela saiu da frente
 };
 }  // namespace
 
@@ -131,10 +137,13 @@ private:
       const double qx = std::abs(lx - cx) - hx, qy = std::abs(ly) - (kRobHalf + kMargin);
       return std::hypot(std::max(qx, 0.0), std::max(qy, 0.0)) + std::min(std::max(qx, qy), 0.0);
     };
+    // com o robo se mexendo ela nao entra na folga nem andando paralela a borda (caso visto: passou rente a
+    // traseira de um robo encaixando a 0.1 m/s e encostou); com ele parado vale so "nao ir mais para dentro"
+    const bool movendo = robo_->WorldLinearVel().Length() > 0.03 || std::abs(robo_->WorldAngularVel().Z()) > 0.05;
     const double d0 = dist(p.x, p.y);
     for (double d : kProbe) {
       const double dd = dist(p.x + d * std::cos(p.yaw), p.y + d * std::sin(p.yaw));
-      if (dd < 0.0 && dd < d0 - 0.01) {return true;}
+      if (dd < 0.0 && (dd < d0 - 0.01 || movendo)) {return true;}
     }
     return false;
   }
@@ -158,6 +167,28 @@ private:
 
   // Pessoa parada (ou esperando) na faixa de um robo parado: o robo espera por ela e ela por ele. Uma pessoa
   // real sai da frente: da um passo para o lado (para fora da faixa) e espera o robo passar.
+  // ponto do trecho atual da rota (anterior -> proximo) fora do giro e da faixa do robo, o mais perto da pessoa.
+  // A rota foi conferida longe de paredes e estantes (gen_people --check), entao andar por ela e seguro.
+  bool SaidaPelaRota(const Pessoa & p, double meia, double & ox, double & oy) const
+  {
+    const int n = static_cast<int>(p.pts.size()), ant = p.idx - p.dir;
+    if (ant < 0 || ant >= n) {return false;}
+    const auto r = robo_->WorldPose();
+    const auto & a = p.pts[ant];
+    const auto & b = p.pts[p.idx];
+    double melhor = 1e9;
+    for (int i = 0; i <= 100; ++i) {
+      const double t = i / 100.0, qx = a.X() + t * (b.X() - a.X()), qy = a.Y() + t * (b.Y() - a.Y());
+      double lx, ly;
+      Local(qx, qy, lx, ly);
+      const bool faixa = lx > kRobBack - kLane && lx < kRobFront + kLane && std::abs(ly) < meia + 0.25;
+      if (faixa || std::hypot(qx - r.Pos().X(), qy - r.Pos().Y()) < kGiroFora) {continue;}
+      const double d = std::hypot(qx - p.x, qy - p.y);
+      if (d < melhor) {melhor = d; ox = qx; oy = qy;}
+    }
+    return melhor < 1e9;
+  }
+
   bool Desvia(Pessoa & p, double dt, double & v_des, double & giro)
   {
     if (!ceder_ || !robo_) {return false;}
@@ -165,15 +196,24 @@ private:
     Local(p.x, p.y, lx, ly);
     const double meia = kRobHalf + kMargin;
     const bool na_faixa = lx > kRobBack - kLane && lx < kRobFront + kLane && std::abs(ly) < meia + 0.25;
+    const bool no_giro = std::hypot(lx, ly) < kGiro + kMargin;
     const bool robo_parado = robo_->WorldLinearVel().Length() < 0.10;
     if (!p.desvio) {
-      p.atrapalha = (na_faixa && robo_parado) ? p.atrapalha + dt : 0.0;
+      p.atrapalha = ((na_faixa || no_giro) && robo_parado) ? p.atrapalha + dt : 0.0;
       if (p.atrapalha < kAtrapalha) {return false;}
       const double lado = ly >= 0.0 ? 1.0 : -1.0, lx_a = std::clamp(lx, kRobBack - kLane, kRobFront + kLane);
       const auto r = robo_->WorldPose();
       const double c = std::cos(r.Rot().Yaw()), s = std::sin(r.Rot().Yaw()), ly_a = lado * (meia + kLado);
       p.ax = r.Pos().X() + c * lx_a - s * ly_a;
       p.ay = r.Pos().Y() + s * lx_a + c * ly_a;
+      // passo de lado que ainda fica dentro do giro: sai pela propria rota (se der)
+      double ox, oy;
+      if (std::hypot(p.ax - r.Pos().X(), p.ay - r.Pos().Y()) < kGiroFora && SaidaPelaRota(p, meia, ox, oy)) {
+        p.ax = ox;
+        p.ay = oy;
+      }
+      p.rx0 = r.Pos().X();
+      p.ry0 = r.Pos().Y();
       p.desvio = true;
       p.pausa = 0.0;
       p.espera = 0.0;
@@ -189,9 +229,13 @@ private:
       p.no_lado += dt;
     }
     // volta a rota quando o robo se afastou (ou depois de um tempo, se ele ficou parado ali) e o caminho esta livre
+    // "longe" = o robo saiu do lugar ou ela esta fora do giro e longe da faixa (a pose final do desvio ja e fora
+    // do giro; sem exigir que o robo ande, ela voltava para dentro do giro assim que chegava)
     double gx, gy;
     Local(p.x, p.y, gx, gy);
-    const bool longe = gx < kRobBack - 1.0 || gx > kRobFront + 1.0 || std::abs(gy) > meia + 1.0;
+    const auto r = robo_->WorldPose();
+    const bool andou = std::hypot(r.Pos().X() - p.rx0, r.Pos().Y() - p.ry0) > 1.0;
+    const bool longe = andou || std::hypot(gx, gy) > kGiroFora + 1.0;
     if ((longe || p.no_lado > kLadoMax) && !Bloqueada(p) && dist <= kArrive) {
       p.desvio = false;
       p.atrapalha = 0.0;
