@@ -11,6 +11,12 @@ Três lidars a 8 cm do chão fazem a camada de segurança para pessoas.
 |---|---|
 | ![empilhadeira](docs/img/forklift_agv.jpg) | ![planta](docs/img/market_plan.png) |
 
+**Vídeo da missão completa com seis pessoas andando** (4 min; clique na imagem para abrir). Os trajetos passam
+acelerados (10x) e os encaixes em tempo real. Na reprodução do vídeo as pessoas aparecem como bonecos simples
+que repetem os movimentos gravados.
+
+[![video da missao](docs/img/video_capa.jpg)](docs/video/missao_pessoas.mp4)
+
 Projeto acadêmico (UTFPR). Tudo roda em simulação; nada aqui é certificado para uso real (ver
 [Limitações](#limitações)).
 
