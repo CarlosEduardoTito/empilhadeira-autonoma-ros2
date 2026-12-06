@@ -33,7 +33,7 @@
   <xacro:property name="fork_t" value="0.045"/>
   <xacro:property name="fork_y" value="0.225"/>
   <xacro:property name="fork_floor_gap" value="0.01"/>
-  <xacro:property name="lift_max" value="1.50"/>
+  <xacro:property name="lift_max" value="1.70"/>  <!-- palete no nivel de 1.50 m: entra a 1.52 e sobe ate 1.65 -->
   <xacro:property name="lift_effort" value="20000.0"/>
   <xacro:property name="mast_tilt" value="0.0"/>
   <xacro:property name="lidar_r" value="0.05"/>

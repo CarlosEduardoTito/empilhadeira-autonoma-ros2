@@ -52,6 +52,7 @@ BODY = (-1.30, 0.42, 0.505)         # corpo: de x, ate x, meia largura
 FORKS = (0.42, 1.46, 0.35)          # garfos vazios (lamina externa em 0.285 + folga)
 LOAD = (0.42, 1.57, 0.55)           # palete PBR carregado (1.2 x 1.0)
 LOADED_FORK = 0.05                  # garfo acima disso = carregando
+HIGH_FORK = 0.60                    # ... ate aqui; acima, nivel elevado: a carga nao cruza o plano (ver loaded)
 SELF_BOX = (-1.36, 0.44, 0.60)      # onde o proprio robo aparece no plano (chassi, rodas, mastro, lidars)
 SELF_LOAD = (0.44, 1.62, 0.56)      # carregando: a carga
 HIT_MARGIN = 0.05
@@ -128,7 +129,10 @@ class SafetyMonitor(Node):
 
     @property
     def loaded(self):
-        return self.fork > LOADED_FORK
+        # garfo alto (pegar no nivel de 1.5 m): o palete, se houver, esta muito acima do plano dos lidars; no plano o
+        # contorno e o dos garfos. Com o contorno da carga (+-0.55) o encaixe no nivel elevado parava no montante do
+        # vao com o garfo ainda vazio (robo 5 graus torto, corrigindo)
+        return LOADED_FORK < self.fork < HIGH_FORK
 
     def outline(self):
         return [BODY, LOAD if self.loaded else FORKS]

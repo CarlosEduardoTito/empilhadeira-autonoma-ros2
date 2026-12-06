@@ -11,7 +11,7 @@ No fim volta para a base. O robo usa SO Nav2/AMCL, camera e odometria; a posicao
 
 Uso: com nav.launch.py rodando -> python3 mission.py [--ml] [--curta]
      python3 mission.py --check [--curta]   (so confere as poses de aproximacao na planta, sem ROS)
-     --curta: ordens no estoque, perto da base (ORDERS_CURTAS)
+     --curta: 2 ordens no estoque, perto da base, uma delas no nivel de 1.5 m (ORDERS_CURTAS)
 """
 import math
 import os
@@ -36,10 +36,9 @@ FALSE_SUCCESS_M = 0.5     # 'chegou' mais longe que isso do alvo = sucesso falso
 ORDERS = [('pallet_3', 'drop_2'),   # estoque junto a parede -> salao
           ('pallet_1', 'drop_1'),   # doca de recebimento -> salao
           ('pallet_6', 'drop_3')]   # salao -> corredor leste
-# --curta: as 3 ordens no estoque, perto da base (~57 m em linha reta contra ~150 m), em 3 corredores diferentes
-ORDERS_CURTAS = [('pallet_2', 'rackN_f0_b0_s1'),   # doca 2 -> estante N
-                 ('pallet_5', 'rackM_f1_b2_s0'),   # estante N -> estante M, do outro lado do corredor
-                 ('pallet_4', 'rackS_f0_b2_s0')]   # estante M -> estante S, no corredor de baixo
+# --curta: 2 ordens no mesmo corredor do estoque, perto da base: um palete do chao e um do nivel de 1.5 m
+ORDERS_CURTAS = [('pallet_5', 'rackM_f1_b2_s0'),   # chao da estante N -> chao da M, do outro lado do corredor
+                 ('pallet_7', 'rackN_f0_b2_s0')]   # nivel 1.5 m da M -> chao da N (onde estava o pallet_5)
 if '--curta' in sys.argv:
     ORDERS = ORDERS_CURTAS
 LOADED_FRONT = 0.36 + 0.03 + pm.PALLET_X   # frente do palete carregado (frame do eixo dianteiro)
@@ -265,7 +264,7 @@ def main():
         with open(os.path.join(trace_dir, f'{len(os.listdir(trace_dir)):02d}_encaixe_{tag}_FALHA.csv'), 'w') as fh:
             fh.write(f'# {err}\n' + LOG_HEADER + '\n'.join(','.join(map(str, row)) for row in d.log) + '\n')
 
-    def dock(row, tag, marker, mode):
+    def dock(row, tag, marker, mode, raise_h=None):
         '''Encaixe com uma 2a tentativa: se falhar, grava o registro, recua em linha reta ate o ponto onde o encaixe
         comecou e refaz o encaixe pela camera. Caso visto: palete raspando no montante do vao. (Voltar pelo Nav2 nao
         serve: com a estante a ~1 m e o palete nos garfos o RPP acusa "collision ahead" e nao sai do lugar.)'''
@@ -278,13 +277,13 @@ def main():
             return back
 
         try:
-            return d.follow(marker, mode)
+            return d.follow(marker, mode, raise_h)
         except dk.DockError as e:
             fail_trace(tag, e)
             row.setdefault('encaixe_2a', []).append(tag)
             print(f'  [{tag}] encaixe FALHOU ({e}): recuando {back_to_start():.2f} m para a 2a tentativa', flush=True)
             try:
-                return d.follow(marker, mode)
+                return d.follow(marker, mode, raise_h)
             except dk.DockError as e2:
                 fail_trace(f'{tag}_2a', e2)
                 # recuo fixo de 1.5 m (retreat padrao) deixava o robo carregado com a traseira a 10 cm da estante
@@ -457,23 +456,31 @@ def main():
             row['nav1'] = nav(f'ate o {pallet}', *approach(px, py, pyaw, loaded=False))
             if not row['nav1']['ok']:
                 raise dk.DockError('Nav2 nao chegou ao palete')
-            # 2. pegar
+            # 2. pegar (no chao, ou no nivel elevado: placa na carga, garfo sobe perto da estante)
+            lvl = gm.PALLET_Z.get(pallet, 0.0)
             d.fork_to(0.0)
             p0 = entity(pallet)
             gt0 = gt_pose()
-            r = dock(row, 'pegar', gm.MARKER_ID[pallet], 'pick')
+            d.force_aruco = lvl > 0
+            try:
+                r = dock(row, 'pegar', gm.MARKER_ID[pallet], 'pick', lvl + dk.ENTER_ABOVE if lvl > 0 else None)
+            finally:
+                d.force_aruco = False
             p1 = entity(pallet)
             row['diag_pegar'] = diag('pegar', r, gt0, p0[0], p0[1])
-            d.fork_to(dk.LIFT_H)
+            d.fork_to(lvl + dk.LIFT_H)
             p2 = entity(pallet)
             fx, fy, gyaw = robot_frame(p2[0], p2[1])
             row['pegar'] = {'empurrado_cm': math.dist(p0[:2], p1[:2]) * 100, 'subiu_cm': (p2[2] - p0[2]) * 100,
                             'desalinhado_cm': fy * 100, 'ctrl': r}
             print(f"  [pegar] empurrado {row['pegar']['empurrado_cm']:.1f} cm, subiu {row['pegar']['subiu_cm']:.1f} cm, "
-                  f"palete x garfos {fy * 100:+.1f} cm (encaixe comecou a {r['start']:.2f} m)", flush=True)
+                  f"palete x garfos {fy * 100:+.1f} cm (encaixe comecou a {r['start']:.2f} m)"
+                  + (f" | nivel {lvl:.2f} m" if lvl > 0 else ''), flush=True)
             if row['pegar']['subiu_cm'] < 5:
                 raise dk.DockError('palete nao subiu')
             d.drive_straight(-backout(px, py, pyaw, loaded=True), dk.V_BACK)
+            if lvl > 0:
+                d.fork_to(dk.LIFT_H)          # fora da estante: desce para andar com a carga baixa
             rel0 = robot_frame(*entity(pallet)[:2])[:2]
             # 3. carregado ate o vao
             row['nav2'] = nav(f'carregado ate {dest}', *approach(sx, sy, syaw, loaded=True), carried=pallet)
@@ -511,7 +518,8 @@ def main():
         # Guardar (ou o trecho carregado) que falhou deixa o palete levantado nos garfos: com ele as proximas ordens
         # nao tem como dar certo (o robo ia ate o proximo palete carregando este e travava; caso visto). Cancela o
         # resto e volta para a base carregado, para alguem descarregar.
-        if not row['ok'] and entity(pallet)[2] > 0.05:
+        zp = entity(pallet)[2]
+        if not row['ok'] and zp > 0.05 and abs(zp - start[pallet][2]) > 0.05:   # nem no chao nem onde estava
             stuck = row['palete_nos_garfos'] = pallet
             print(f'  {pallet} continua nos garfos: ordens restantes canceladas, voltando para a base carregado',
                   flush=True)

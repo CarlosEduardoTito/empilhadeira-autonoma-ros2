@@ -32,7 +32,12 @@ Projeto acadêmico (UTFPR). Tudo roda em simulação; nada aqui é certificado p
    - **Velocidade**: começa rápido (até 0.25 m/s) e vai freando até 0.06 m/s perto do palete. Assim o encaixe é
      rápido e continua preciso.
 3. **Elevação por física**: o garfo é comandado por força (PID do `ros2_control`). A carga sobe por contato, sem
-   teleporte nem junta fixa.
+   teleporte nem junta fixa. O garfo sobe até 1.70 m.
+   - **Pegar no nível de 1.5 m** (2º nível da estante): a câmera não enxerga tão alto, então o palete tem uma
+     placa ArUco pequena embaixo da carga. O robô segue a placa com o garfo baixo, para a 1.3 m do fim, sobe o
+     garfo até a altura do palete e termina a entrada só pela odometria, porque o garfo erguido tapa a câmera.
+     Depois sobe mais 15 cm, dá ré e baixa a carga antes de andar.
+   - **Depois de pegar ou guardar**, a ré é só o necessário para o giro no lugar ter folga (1.6 m).
 4. **Segurança de pessoas** (`scripts/safety_monitor.py`): todo comando de velocidade passa pelo monitor antes de
    chegar às rodas.
    - Ele prevê a trajetória por 2 s com o contorno real do robô (corpo + garfos ou carga). Para pela distância
@@ -67,6 +72,13 @@ Missão completa por ML com seis pessoas andando (dezembro de 2026):
 | tempo parado por segurança | 90 a 97 s | 9 a 25 s |
 | erro ao pegar / ao guardar | <= 0.5 cm / <= 0.6 cm | <= 0.3 cm / <= 1.0 cm |
 | toque entre pessoa e robô | só com o robô parado ou quase parado (a pessoa anda até ele) | nenhum; menor folga 14 cm |
+
+Depois de encurtar a ré e incluir o nível de 1.5 m, com pessoas que cedem (dezembro de 2026):
+
+| missão | resultado |
+|---|---|
+| curta: 2 ordens, uma no chão e uma pegando no nível de 1.5 m (2 rodadas) | 2/2 nas duas; 4.1 e 4.3 min; palete x garfos no nível 2 <= 0.7 cm; sem toque |
+| completa: 3 ordens + volta à base, 204 m | 3/3 em 10.1 min (antes 11.3 a 11.6); sem toque |
 
 Os erros e folgas são medidos com a posição real do simulador. O robô não usa essa posição. Detalhes, bugs
 encontrados e decisões de projeto estão em [docs/design.md](docs/design.md).
@@ -112,13 +124,16 @@ Demonstração com interface (Gazebo + RViz). No RViz, o botão "Nav2 Goal" mand
 ros2 launch forklift_bot nav.launch.py
 ```
 
-Missão completa: 3 ordens palete → vão e volta à base, ~12 min simulados. Rode em outro terminal, com o
+Missão completa: 3 ordens palete → vão e volta à base, ~10 min simulados. Rode em outro terminal, com o
 `nav.launch.py` acima já ativo:
 
 ```bash
 python3 ~/ros2_ws/src/forklift_bot/scripts/mission.py           # pega pelo ArUco
+python3 ~/ros2_ws/src/forklift_bot/scripts/mission.py --curta   # 2 ordens perto da base, uma no nível de 1.5 m (~4 min)
 python3 ~/ros2_ws/src/forklift_bot/scripts/mission.py --check   # só confere as poses na planta, sem ROS
 ```
+
+O `--curta` pode ser combinado com `--ml` (os resultados acima foram medidos assim, no mundo com pessoas).
 
 A mesma missão pegando os paletes pelo ML, num mundo sem marcadores nos paletes:
 
@@ -206,8 +221,12 @@ A decoração do atacarejo é só visual e não tem colisão. Ela não muda o li
 - **Missões em paralelo**: a missão só é confiável rodando sozinha. Junto de outras simulações, o AMCL trava e a ré
   carregada é parada várias vezes (causa não isolada). O vigia reduz o problema, mas não resolve.
 - **Detector de ML**: treinado e testado só em imagens sintéticas do Gazebo. Numa câmera real precisaria de imagens
-  reais ou de randomização de domínio. Só reconhece paletes no chão.
-- **Ordens**: só no nível do chão. Guardar sempre depende da etiqueta ArUco da longarina.
+  reais ou de randomização de domínio. Só reconhece paletes no chão; o palete do nível de 1.5 m usa a placa ArUco
+  pequena mesmo nos mundos sem marcador.
+- **Ordens**: pegar funciona no chão e no nível de 1.5 m; guardar, só no chão. Guardar sempre depende da etiqueta
+  ArUco da longarina.
+- **Visual do mastro**: com o garfo no alto, o carro passa uns 25 cm acima do topo do mastro desenhado (2 m). É só
+  aparência; a física do garfo não depende disso.
 - **Pessoa parada no caminho por muito tempo**: o robô espera parado, o que é seguro. Nas 5 missões com pessoas
   todos os trechos terminaram, mas uma espera longa pode fazer o Nav2 desistir do trecho.
 - **Pessoas simuladas**: andam por rotas fixas. Pessoas reais são menos previsíveis.

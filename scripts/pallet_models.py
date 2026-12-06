@@ -42,10 +42,12 @@ def _box_inertia(m, x, y, z):
             f'<izz>{m / 12 * (x * x + y * y):.4f}</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>')
 
 
-def pallet(name, x, y, yaw, load_mass=0.0, material='Gazebo/Blue', marker_id=None):
-    """Palete PBR; com load_mass > 0, a carga paletizada vai no MESMO corpo (placas ArUco nas faces +-x)."""
+def pallet(name, x, y, yaw, load_mass=0.0, material='Gazebo/Blue', marker_id=None, z=0.0):
+    """Palete PBR; com load_mass > 0, a carga paletizada vai no MESMO corpo (placas ArUco nas faces +-x).
+    z: altura da base (nivel elevado da estante); ids de placa pequena (ver marker_black_size) vao embaixo na carga."""
     wood = MAT.format('Gazebo/Wood')
-    parts = [('deck', 0.0, RUNNER_H + DECK_T / 2, f'{PALLET_X} {PALLET_Y} {DECK_T}')] + [
+    base_z = z
+    parts =[('deck', 0.0, RUNNER_H + DECK_T / 2, f'{PALLET_X} {PALLET_Y} {DECK_T}')] + [
         (f'runner_{k}', dy, RUNNER_H / 2, f'{PALLET_X} {RUNNER_W} {RUNNER_H}')
         for k, dy in (('l', RUNNER_Y), ('c', 0.0), ('r', -RUNNER_Y))]
     geo = ''
@@ -71,13 +73,15 @@ def pallet(name, x, y, yaw, load_mass=0.0, material='Gazebo/Blue', marker_id=Non
                 f'\n        <visual name="load"><pose>0 0 {zl} 0 0 0</pose><geometry><box><size>{size}</size></box>'
                 f'</geometry>{MAT.format(material)}</visual>')
         if marker_id is not None:
+            small = SMALL_IDS[0] <= marker_id <= SMALL_IDS[1]
+            side = SMALL_SIDE if small else MARKER_SIDE
+            zm = PALLET_H + SMALL_Z if small else zl + MARKER_Z
             for k, (sx, ang) in enumerate(((1, 0.0), (-1, 3.141593))):
-                geo += aruco_plate(f'aruco_{k}', sx * (LOAD_X / 2 + 0.0015), 0.0, zl + MARKER_Z, ang, MARKER_SIDE,
-                                   marker_id)
+                geo += aruco_plate(f'aruco_{k}', sx * (LOAD_X / 2 + 0.0015), 0.0, zm, ang, side, marker_id)
     return f"""
     <model name="{name}">
       <allow_auto_disable>false</allow_auto_disable>
-      <pose>{x} {y} 0 0 0 {yaw:.6f}</pose>
+      <pose>{x} {y} {base_z} 0 0 {yaw:.6f}</pose>
       <link name="link">
         <inertial>
           <pose>0 0 {zc:.4f} 0 0 0</pose>
@@ -105,7 +109,15 @@ MARKER_SIDE = 0.40          # placa na carga; lado preto do marcador = 0.30 m (i
 MARKER_Z = 0.0              # centro da placa = centro da carga (LOAD_Z = 0.64 m do chao)
 LABEL_SIDE = 0.32           # etiqueta de endereco na longarina; lado preto = 0.24 m (ids >= 20)
 BLACK = 6.0 / 8.0           # fracao preta da placa (ver gen_aruco.py)
+# placa pequena e baixa (ids 7-19), para palete no nivel de 1.5 m: a camera (1.95 m, 30 graus para baixo, topo do
+# quadro ~2.6 graus abaixo da horizontal) so ve ate ~1.85 m de altura a 2.2 m de distancia. A placa grande, no meio
+# da carga (2.14 m), ficaria fora do quadro; esta vai de 1.655 a 1.815 m (base da carga em 1.64)
+SMALL_IDS = (7, 19)
+SMALL_SIDE = 0.16           # lado preto 0.12 m
+SMALL_Z = 0.095             # centro da placa acima da base da carga
 
 
 def marker_black_size(marker_id):
-    return (MARKER_SIDE if marker_id < 20 else LABEL_SIDE) * BLACK
+    if marker_id >= 20:
+        return LABEL_SIDE * BLACK
+    return (SMALL_SIDE if SMALL_IDS[0] <= marker_id <= SMALL_IDS[1] else MARKER_SIDE) * BLACK

@@ -60,6 +60,12 @@ CTRL_DT = 0.02            # periodo do laco de controle (50 Hz, a mesma taxa da 
 ML_FACE_AHEAD = 0.60 - (0.59 + 0.0015)
 FREEZE_DIST_ML = 1.30     # m entre eixo e face: abaixo disso os cantos de baixo ja sairam do quadro
 ML_GATE = 0.40            # m: deteccao mais longe que isso da estimativa atual e outro palete
+# palete no nivel elevado: o carro do garfo tapa a camera acima de ~1.38 m, entao o encaixe segue a placa com o garfo
+# embaixo ate faltar RAISE_AT, para, congela a linha e sobe o garfo; o resto e so odometria. Em RAISE_AT a ponta dos
+# garfos (1.46 m a frente do eixo) ainda esta ~22 cm antes do palete
+RAISE_AT = 1.30
+ENTER_ABOVE = 0.02        # garfo (curso) acima da base do palete: fundo do garfo 3 cm acima da longarina, 2.5 cm abaixo do tampo
+FORK_V = 0.25             # m/s do garfo (limite da junta 0.3) para calcular o tempo da trajetoria
 
 
 def yaw_of(q):
@@ -81,6 +87,7 @@ class Docker:
         self.odom = None
         self.fork = None
         self.pick_source = pick_source
+        self.force_aruco = False     # pegar pela placa mesmo no modo ML (palete elevado)
         self.faces = None
         if pick_source == 'ml':
             node.create_subscription(PoseArray, '/pallet_faces', self._on_faces, 10)
@@ -193,8 +200,11 @@ class Docker:
                 return None
         return f[0], f[1], f[2], st
 
+    def _ml(self, mode):
+        return mode == 'pick' and self.pick_source == 'ml' and not self.force_aruco
+
     def _measure(self, marker_id, mode, newer_than, ref=None):
-        if mode == 'pick' and self.pick_source == 'ml':
+        if self._ml(mode):
             return self.face_in_odom(newer_than, ref)
         return self.marker_in_odom(marker_id, newer_than)
 
@@ -208,7 +218,7 @@ class Docker:
                 got.append(m[:3])
                 last = m[3]
             if self.now() - t0 > timeout:
-                what = 'palete (ML)' if mode == 'pick' and self.pick_source == 'ml' else f'marcador {marker_id}'
+                what = 'palete (ML)' if self._ml(mode) else f'marcador {marker_id}'
                 raise DockError(f'{what} nao visto ({len(got)} deteccoes)')
         x = sum(g[0] for g in got) / n
         y = sum(g[1] for g in got) / n
@@ -220,6 +230,7 @@ class Docker:
         inclusive quando o garfo ja estava na altura (5 s parados no inicio de cada pegar)."""
         if abs(self.fork - h) < FORK_TOL:
             return
+        secs = max(secs, abs(h - self.fork) / FORK_V)    # subir/descer 1.5 m leva ~6 s
         msg = JointTrajectory(joint_names=['fork_joint'])
         msg.points = [JointTrajectoryPoint(positions=[h], time_from_start=Duration(sec=int(secs),
                                                                                   nanosec=int(secs % 1 * 1e9)))]
@@ -265,14 +276,18 @@ class Docker:
         h = wrap(ma + math.pi)            # a normal do marcador aponta para o robo; o robo olha para o outro lado
         c, s = math.cos(h), math.sin(h)
         back = CARRIAGE_FACE + PICK_GAP if mode == 'pick' else LOADED_CX - LABEL_TO_SLOT
-        if mode == 'pick' and self.pick_source == 'ml':
+        if self._ml(mode):
             back -= ML_FACE_AHEAD         # mesmo ponto de parada do marcador: carro a 3 cm da carga
         return mx - back * c, my - back * s, h
 
-    def follow(self, marker_id, mode):
-        ml = mode == 'pick' and self.pick_source == 'ml'
+    def follow(self, marker_id, mode, raise_h=None):
+        """raise_h: palete elevado -- garfo embaixo ate faltar RAISE_AT, ai para, congela a linha e sobe a raise_h."""
+        ml = self._ml(mode)
         freeze = FREEZE_DIST_ML if ml else FREEZE_DIST
         self.log = []
+        raised = raise_h is None
+        if not raised:
+            self.fork_to(0.0)             # carro embaixo: a camera precisa ver a placa (tambem na 2a tentativa)
         mx, my, ma = self.observe(marker_id, mode=mode)
         px, py, h = self._target(mx, my, ma, mode)
         line0, odom0 = (px, py, h), self.odom
@@ -309,6 +324,15 @@ class Docker:
             psi = wrap(th - h)
             if along <= 0.0:
                 break
+            if not raised and along <= RAISE_AT:
+                self.stop(settle=0.1)
+                frozen, raised = True, True       # o carro vai tapar a camera: daqui em diante so odometria
+                t_r = self.now()
+                self._mute(mx, my, h, mode)
+                self.fork_to(raise_h)
+                t0 += self.now() - t_r            # subir o garfo nao conta como "travado"
+                mute_t, v_cmd = 0.0, V_SLOW
+                continue
             if self.now() - mute_t > 0.5:          # renova o muting (expira em 30 s se o encaixe morrer)
                 self._mute(mx, my, h, mode)
                 mute_t = self.now()

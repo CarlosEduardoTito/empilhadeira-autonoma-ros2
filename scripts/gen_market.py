@@ -90,6 +90,8 @@ def rack(name, axis, u0, nbays, v0, kind, zone, color='Gazebo/Blue'):
             put(f'{name}_upr{fi}_{k}', u0 + k * BAY, vu, UPR, UPR, RACK_H)
         for bi, z in enumerate(BEAM_Z):
             beam(f'{name}_beam{fi}_{bi}', (u0 + u1) / 2, fv - sgn * 0.10, u1 - u0, z)
+        # longarina traseira do 1o nivel: o palete elevado apoia nas duas pontas (frente e fundo do vao)
+        beam(f'{name}_beam{fi}_0t', (u0 + u1) / 2, fv - sgn * (SLOT_DEPTH - 0.10), u1 - u0, BEAM_Z[0])
         for k in range(nbays):
             for s, du in enumerate((0.70, 1.85)):
                 u, v = u0 + k * BAY + du, fv - sgn * SLOT_DEPTH / 2
@@ -153,10 +155,16 @@ _P = [('pallet_1', 'load_1', 'dock_1', 'Gazebo/Red', 600),
       ('pallet_3', 'load_3', 'rackS_f0_b0_s0', 'Gazebo/Orange', 800),
       ('pallet_4', 'load_4', 'rackM_f1_b1_s1', 'Gazebo/Turquoise', 350),
       ('pallet_5', 'load_5', 'rackN_f0_b2_s0', 'Gazebo/Green', 700),
-      ('pallet_6', 'load_6', 'row3_f0_b2_s0', 'Gazebo/Blue', 500)]
+      ('pallet_6', 'load_6', 'row3_f0_b2_s0', 'Gazebo/Blue', 500),
+      ('pallet_7', 'load_7', 'rackM_f1_b2_s1', 'Gazebo/Yellow', 300)]   # no nivel de 1.5 m (PALLET_Z)
 SLOTS['dock_1'] = (-18.5, 11.0, 0.0)
 SLOTS['dock_2'] = (-18.5, 6.0, 0.0)
 PALLETS = [(pn, ln, *SLOTS[s][:3], m) for pn, ln, s, m, _ in _P]
+# paletes no 1o nivel elevado (sobre as longarinas, topo em 1.50 m); os outros ficam no chao. Placa ArUco pequena e
+# baixa na carga (pallet_models.SMALL_IDS) mesmo no mundo sem marcadores: o detector de ML so conhece palete no chao
+LEVEL1_Z = BEAM_Z[0] + 0.05
+PALLET_Z = {'pallet_7': LEVEL1_Z}
+HIGH_SLOTS = {s: PALLET_Z[pn] for pn, _, s, _, _ in _P if pn in PALLET_Z}   # vao -> altura (sem etiqueta do chao)
 LOAD_MASS = {ln: kg for _, ln, _, _, kg in _P}
 
 # ids ArUco (DICT_4X4_250): palete k -> k (placa na carga); vaos -> 20, 21, ... em ordem alfabetica
@@ -194,9 +202,11 @@ def write_world(out, pallet_markers=True, decor=True, people=False):
     body += ''.join(box_model(n, x, y, 0.001, sx, sy, 0.002, m, collision=False) for n, x, y, sx, sy, m in MARKS)
     for pn, ln, x, y, yaw, mat in PALLETS:
         body += pallet(pn, x, y, yaw, LOAD_MASS[ln], mat,
-                       MARKER_ID[pn] if pallet_markers else None)   # palete + carga = um corpo
+                       MARKER_ID[pn] if pallet_markers or pn in PALLET_Z else None,
+                       z=PALLET_Z.get(pn, 0.0) + (0.001 if pn in PALLET_Z else 0.0))   # palete + carga = um corpo
+    # a etiqueta do vao de chao fica atras do palete elevado (1.40-1.72 m): nao vai (os ids das outras nao mudam)
     plates = ''.join(aruco_plate(f'label_{sn}', x, y, z, yaw, LABEL_SIDE, MARKER_ID[sn])
-                     for sn, (x, y, z, yaw) in sorted(LABELS.items()))
+                     for sn, (x, y, z, yaw) in sorted(LABELS.items()) if sn not in HIGH_SLOTS)
     body += f"""
     <model name="rack_labels">
       <static>true</static>
