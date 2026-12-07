@@ -39,7 +39,12 @@ def tf_to_mat(tr):
 
 class PalletDetector:
     def __init__(self, a):
+        import torch
         from ultralytics import YOLO
+        if a.device is None:   # GPU NVIDIA se houver; senao CPU (mais lento, mas a missao funciona)
+            a.device = '0' if torch.cuda.is_available() else 'cpu'
+        if a.device == 'cpu':
+            torch.set_num_threads(max(1, min(4, (os.cpu_count() or 2) // 2)))   # deixa nucleos para o Gazebo
         self.a = a
         self.model = YOLO(a.weights)
         self.n = rclpy.create_node('pallet_detector', parameter_overrides=[
@@ -104,7 +109,7 @@ class PalletDetector:
             self.n.get_logger().info(f'inferencia: mediana {np.median(self.times[-100:]):.1f} ms, sem TF: {self.tf_miss}')
 
     def run(self):
-        self.n.get_logger().info('detector de palete pronto')
+        self.n.get_logger().info(f'detector de palete pronto (dispositivo: {"GPU" if self.a.device != "cpu" else "CPU"})')
         while rclpy.ok():
             rclpy.spin_once(self.n, timeout_sec=0.05)
             self.step()
@@ -117,7 +122,7 @@ def main():
     ap.add_argument('--conf', type=float, default=0.5)
     ap.add_argument('--kconf', type=float, default=0.5)
     ap.add_argument('--imgsz', type=int, default=800)
-    ap.add_argument('--device', default='0')
+    ap.add_argument('--device', default=None, help="'0' (GPU), 'cpu'; sem valor: GPU se houver, senao CPU")
     ap.add_argument('--debug', action='store_true', help='publica a imagem com as deteccoes')
     a, _ = ap.parse_known_args()
     rclpy.init()

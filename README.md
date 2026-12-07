@@ -110,9 +110,13 @@ renderização por software.
   ~/ml_venv/bin/pip install ultralytics opencv-python numpy
   ```
 
-  Testado com torch 2.11 + CUDA 12.8 e ultralytics 8.4.
+  Testado com torch 2.11 + CUDA 12.8 e ultralytics 8.4. Sem GPU NVIDIA, use o índice
+  `https://download.pytorch.org/whl/cpu`: o detector percebe e roda na CPU (cerca de 140 ms por imagem contra
+  25 ms na GPU; a missão da mercearia deu o mesmo resultado nos dois casos).
 
 ## Instalação
+
+Numa máquina já com tudo dos Requisitos:
 
 ```bash
 mkdir -p ~/ros2_ws/src && cd ~/ros2_ws/src
@@ -120,6 +124,28 @@ git clone https://github.com/CarlosEduardoTito/empilhadeira-autonoma-ros2.git fo
 cd ~/ros2_ws && colcon build --packages-select forklift_bot
 source install/setup.bash
 ```
+
+### Máquina nova (Windows + WSL2 ou Ubuntu 22.04)
+
+O script `scripts/instalar.sh` instala tudo dos Requisitos, compila o pacote e cria o venv do ML (com CUDA se
+houver GPU NVIDIA, senão para CPU). Baixa uns 3-4 GB e leva de 30 a 60 min.
+
+1. **Só no Windows**: no PowerShell como administrador, `wsl --install -d Ubuntu-22.04`, reinicie e crie o
+   usuário do Ubuntu quando ele abrir. Precisa da virtualização ligada na BIOS. Atualize o driver de vídeo do
+   Windows: o Gazebo usa a GPU do notebook pelo WSLg, inclusive Intel e AMD.
+2. **Pouca memória**: o WSL usa no máximo metade da RAM do Windows. Com 8 GB, crie
+   `%UserProfile%\.wslconfig` com as linhas `[wsl2]` e `memory=6GB` e rode `wsl --shutdown` no PowerShell.
+   Com 16 GB ou mais, não precisa.
+3. No terminal do Ubuntu:
+
+   ```bash
+   sudo apt-get update && sudo apt-get install -y git
+   mkdir -p ~/ros2_ws/src && cd ~/ros2_ws/src
+   git clone https://github.com/CarlosEduardoTito/empilhadeira-autonoma-ros2.git forklift_bot
+   bash ~/ros2_ws/src/forklift_bot/scripts/instalar.sh
+   ```
+
+   No fim ele confere a planta e mostra se o PyTorch achou GPU. Abra um terminal novo e siga em "Como rodar".
 
 ## Como rodar
 
