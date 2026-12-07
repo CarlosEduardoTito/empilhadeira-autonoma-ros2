@@ -41,6 +41,11 @@ ORDERS_CURTAS = [('pallet_5', 'rackM_f1_b2_s0'),   # chao da estante N -> chao d
                  ('pallet_7', 'rackN_f0_b2_s0')]   # nivel 1.5 m da M -> chao da N (onde estava o pallet_5)
 if '--curta' in sys.argv:
     ORDERS = ORDERS_CURTAS
+# --mercearia: do chao do estoque para o nivel de 1.5 m da mercearia (gen_market.HIGH_DROPS); no mundo
+# market_ml_mercearia.world uma pessoa cruza o corredor da mercearia na frente do robo
+ORDERS_MERCEARIA = [('pallet_4', 'row1_f0_b3_s1')]
+if '--mercearia' in sys.argv:
+    ORDERS = ORDERS_MERCEARIA
 LOADED_FRONT = 0.36 + 0.03 + pm.PALLET_X   # frente do palete carregado (frame do eixo dianteiro)
 PALLET_NAMES = [p[0] for p in gm.PALLETS]
 
@@ -489,21 +494,27 @@ def main():
             print(f"  [transporte] palete escorregou {row['escorregou_cm']:.1f} cm nos garfos", flush=True)
             if not row['nav2']['ok']:
                 raise dk.DockError('Nav2 nao chegou ao vao')
-            # 4. guardar
+            # 4. guardar (no chao, ou no nivel elevado: segue a etiqueta com a carga baixa, sobe a carga perto da
+            # estante, entra so pela odometria, desce ate a carga apoiar nas longarinas e sai com o garfo no bolso)
+            lvl_p = gm.HIGH_DROPS.get(sn, 0.0)
             gt0 = gt_pose()
-            r = dock(row, 'guardar', gm.MARKER_ID[sn], 'place')
+            r = dock(row, 'guardar', gm.MARKER_ID[sn], 'place', lvl_p + dk.LIFT_H if lvl_p > 0 else None)
             row['diag_guardar'] = diag('guardar', r, gt0, sx, sy)
-            d.fork_to(0.0)
+            d.fork_to(lvl_p + dk.ENTER_ABOVE if lvl_p > 0 else 0.0)
             d.drive_straight(-backout(sx, sy, syaw, loaded=False), dk.V_BACK)
+            if lvl_p > 0:
+                d.fork_to(0.0)                # fora da estante: garfo embaixo para andar
             p3 = entity(pallet)
             c, s = math.cos(syaw), math.sin(syaw)
             ex, ey = p3[0] - sx, p3[1] - sy
             rumo = math.degrees(wrap(p3[3] - syaw))
             row['guardar'] = {'prof_cm': (c * ex + s * ey) * 100, 'lat_cm': (-s * ex + c * ey) * 100,
-                              'rumo': min(abs(rumo), 180 - abs(rumo)), 'no_chao': abs(p3[2]) < 0.01, 'ctrl': r}
+                              'rumo': min(abs(rumo), 180 - abs(rumo)), 'no_chao': abs(p3[2] - lvl_p) < 0.02,
+                              'nivel': lvl_p, 'z': p3[2], 'ctrl': r}
             gq = row['guardar']
+            onde = f'na longarina ({p3[2]:.2f} m)' if lvl_p > 0 else 'no chao'
             print(f"  [guardar] lateral {gq['lat_cm']:+.1f} cm, profundidade {gq['prof_cm']:+.1f} cm, rumo "
-                  f"{gq['rumo']:.1f} graus, no chao {'SIM' if gq['no_chao'] else 'NAO'}", flush=True)
+                  f"{gq['rumo']:.1f} graus, {onde} {'SIM' if gq['no_chao'] else 'NAO'}", flush=True)
             row['ok'] = gq['no_chao'] and abs(gq['lat_cm']) < 15
         except dk.DockError as e:
             d.stop()

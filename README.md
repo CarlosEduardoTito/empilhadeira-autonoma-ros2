@@ -37,6 +37,9 @@ Projeto acadêmico (UTFPR). Tudo roda em simulação; nada aqui é certificado p
      placa ArUco pequena embaixo da carga. O robô segue a placa com o garfo baixo, para a 1.3 m do fim, sobe o
      garfo até a altura do palete e termina a entrada só pela odometria, porque o garfo erguido tapa a câmera.
      Depois sobe mais 15 cm, dá ré e baixa a carga antes de andar.
+   - **Guardar no nível de 1.5 m**: o robô segue a etiqueta do vão com a carga a 15 cm do chão, para a 1.3 m do
+     fim, sobe a carga até 1.65 m e termina a entrada pela odometria. Depois baixa o garfo até o palete apoiar na
+     longarina (1.50 m), dá ré e baixa o garfo vazio.
    - **Depois de pegar ou guardar**, a ré é só o necessário para o giro no lugar ter folga (1.6 m).
 4. **Segurança de pessoas** (`scripts/safety_monitor.py`): todo comando de velocidade passa pelo monitor antes de
    chegar às rodas.
@@ -79,6 +82,7 @@ Depois de encurtar a ré e incluir o nível de 1.5 m, com pessoas que cedem (dez
 |---|---|
 | curta: 2 ordens, uma no chão e uma pegando no nível de 1.5 m (2 rodadas) | 2/2 nas duas; 4.1 e 4.3 min; palete x garfos no nível 2 <= 0.7 cm; sem toque |
 | completa: 3 ordens + volta à base, 204 m | 3/3 em 10.1 min (antes 11.3 a 11.6); sem toque |
+| mercearia: pallet_4 do estoque até o nível de 1.5 m da mercearia, com uma pessoa cruzando o corredor (2 rodadas) | 1/1 nas duas; 3.2 e 3.3 min; palete na longarina a 1.50 m, erro lateral +3.3 e -0.8 cm; sem toque com o robô andando |
 
 Os erros e folgas são medidos com a posição real do simulador. O robô não usa essa posição. Detalhes, bugs
 encontrados e decisões de projeto estão em [docs/design.md](docs/design.md).
@@ -135,6 +139,13 @@ python3 ~/ros2_ws/src/forklift_bot/scripts/mission.py --check   # só confere as
 
 O `--curta` pode ser combinado com `--ml` (os resultados acima foram medidos assim, no mundo com pessoas).
 
+Guardar no nível de 1.5 m da mercearia, com uma sétima pessoa cruzando a frente do robô (~3 min):
+
+```bash
+ros2 launch forklift_bot nav.launch.py ml:=true world:=market_ml_mercearia.world
+python3 ~/ros2_ws/src/forklift_bot/scripts/mission.py --ml --mercearia
+```
+
 A mesma missão pegando os paletes pelo ML, num mundo sem marcadores nos paletes:
 
 ```bash
@@ -183,7 +194,7 @@ estimada couber em `MEM_MB`, que por padrão vale 6500. As saídas ficam em `~/f
 ```
 urdf/       empilhadeira (xacro): rodas, mastro, garfo por força, câmera, lidar do mapa e 3 lidars de segurança
 worlds/     market.world (com ArUco), market_ml.world (paletes sem marcador), lift_test.world,
-            market_ml_pessoas.world e market_ml_pessoas_sem_ceder.world (com pessoas)
+            market_ml_pessoas.world, market_ml_pessoas_sem_ceder.world e market_ml_mercearia.world (com pessoas)
 src/        plugin do Gazebo que faz as pessoas andarem (people_bodies.cpp)
 maps/       mapa do SLAM + máscara dos vãos (keepout)
 config/     Nav2, SLAM e controladores
@@ -204,6 +215,7 @@ Os mundos e as malhas são gerados por script. Para recriar um mundo, entre na p
 | `market_ml.world` | `python3 ../scripts/gen_market.py market_ml.world --sem-aruco-paletes` |
 | `market_ml_pessoas.world` | `python3 ../scripts/gen_market.py market_ml_pessoas.world --sem-aruco-paletes --pessoas` |
 | `market_ml_pessoas_sem_ceder.world` | `python3 ../scripts/gen_market.py market_ml_pessoas_sem_ceder.world --sem-aruco-paletes --pessoas-sem-ceder` |
+| `market_ml_mercearia.world` | `python3 ../scripts/gen_market.py market_ml_mercearia.world --sem-aruco-paletes --pessoas --pessoa-mercearia` |
 
 As malhas são recriadas com `python3 scripts/gen_meshes.py`.
 
@@ -223,8 +235,8 @@ A decoração do atacarejo é só visual e não tem colisão. Ela não muda o li
 - **Detector de ML**: treinado e testado só em imagens sintéticas do Gazebo. Numa câmera real precisaria de imagens
   reais ou de randomização de domínio. Só reconhece paletes no chão; o palete do nível de 1.5 m usa a placa ArUco
   pequena mesmo nos mundos sem marcador.
-- **Ordens**: pegar funciona no chão e no nível de 1.5 m; guardar, só no chão. Guardar sempre depende da etiqueta
-  ArUco da longarina.
+- **Ordens**: pegar e guardar funcionam no chão e no nível de 1.5 m (guardar no alto só está configurado para um
+  vão da mercearia). Guardar sempre depende da etiqueta ArUco da longarina.
 - **Visual do mastro**: com o garfo no alto, o carro passa uns 25 cm acima do topo do mastro desenhado (2 m). É só
   aparência; a física do garfo não depende disso.
 - **Pessoa parada no caminho por muito tempo**: o robô espera parado, o que é seguro. Nas 5 missões com pessoas

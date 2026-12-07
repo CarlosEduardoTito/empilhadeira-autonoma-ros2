@@ -281,13 +281,15 @@ class Docker:
         return mx - back * c, my - back * s, h
 
     def follow(self, marker_id, mode, raise_h=None):
-        """raise_h: palete elevado -- garfo embaixo ate faltar RAISE_AT, ai para, congela a linha e sobe a raise_h."""
+        """raise_h: nivel elevado -- garfo embaixo ate faltar RAISE_AT, ai para, congela a linha e sobe a raise_h.
+        Pegar: garfo vazio no chao. Guardar: carga na altura de transporte (LIFT_H); com ela erguida a carga tapa a
+        camera, entao tambem aqui o resto e so odometria."""
         ml = self._ml(mode)
         freeze = FREEZE_DIST_ML if ml else FREEZE_DIST
         self.log = []
         raised = raise_h is None
-        if not raised:
-            self.fork_to(0.0)             # carro embaixo: a camera precisa ver a placa (tambem na 2a tentativa)
+        if not raised:   # carro/carga embaixo: a camera precisa ver a placa/etiqueta (tambem na 2a tentativa)
+            self.fork_to(0.0 if mode == 'pick' else LIFT_H)
         mx, my, ma = self.observe(marker_id, mode=mode)
         px, py, h = self._target(mx, my, ma, mode)
         line0, odom0 = (px, py, h), self.odom

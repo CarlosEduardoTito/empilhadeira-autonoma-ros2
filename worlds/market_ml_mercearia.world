@@ -1,0 +1,1666 @@
+<?xml version="1.0"?>
+<!-- GERADO por scripts/gen_market.py -- edite o script, nao este arquivo -->
+<sdf version="1.6">
+  <world name="market">
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_update_rate>1000</real_time_update_rate>
+      <ode><solver><iters>50</iters></solver></ode>
+    </physics>
+    <include><uri>model://sun</uri></include>
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <surface><contact><collide_bitmask>0xffff</collide_bitmask></contact>
+            <friction><ode><mu>100</mu><mu2>50</mu2></ode></friction></surface>
+        </collision>
+        <visual name="exterior"><pose>0 0 -0.02 0 0 0</pose><cast_shadows>false</cast_shadows>
+          <geometry><plane><normal>0 0 1</normal><size>120 120</size></plane></geometry>
+          <material><ambient>0.22 0.23 0.24 1</ambient><diffuse>0.25 0.26 0.27 1</diffuse></material></visual>
+        <visual name="floor"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/floor.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
+      <ros><namespace>/gazebo</namespace></ros>
+      <update_rate>20</update_rate>
+    </plugin>
+    <gui><camera name="user_camera"><pose>0 -36 30 0 0.78 1.5708</pose></camera></gui>
+    <model name="wall_s">
+      <static>true</static>
+      <pose>0.0 -15.0 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>40.2 0.2 6.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>40.2 0.2 6.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="wall_n">
+      <static>true</static>
+      <pose>0.0 15.0 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>40.2 0.2 6.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>40.2 0.2 6.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="wall_w">
+      <static>true</static>
+      <pose>-20.0 0.0 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.2 30.2 6.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.2 30.2 6.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="wall_e">
+      <static>true</static>
+      <pose>20.0 0.0 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.2 30.2 6.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.2 30.2 6.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="part_1">
+      <static>true</static>
+      <pose>-6.0 -10.5 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.2 9.2 6.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.2 9.2 6.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="part_2">
+      <static>true</static>
+      <pose>-6.0 2.5 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.2 7.2 6.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.2 7.2 6.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="part_3">
+      <static>true</static>
+      <pose>-6.0 13.0 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.2 4.2 6.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.2 4.2 6.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackS_panel">
+      <static>true</static>
+      <pose>-14.975000000000001 -14.799999999999999 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>7.749999999999998 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>7.749999999999998 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackS_upr0_0">
+      <static>true</static>
+      <pose>-18.8 -13.6 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackS_upr0_1">
+      <static>true</static>
+      <pose>-16.25 -13.6 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackS_upr0_2">
+      <static>true</static>
+      <pose>-13.700000000000001 -13.6 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackS_upr0_3">
+      <static>true</static>
+      <pose>-11.150000000000002 -13.6 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackM_panel">
+      <static>true</static>
+      <pose>-14.975000000000001 -7.800000000000001 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>7.749999999999998 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>7.749999999999998 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackM_upr0_0">
+      <static>true</static>
+      <pose>-18.8 -9.0 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackM_upr0_1">
+      <static>true</static>
+      <pose>-16.25 -9.0 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackM_upr0_2">
+      <static>true</static>
+      <pose>-13.700000000000001 -9.0 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackM_upr0_3">
+      <static>true</static>
+      <pose>-11.150000000000002 -9.0 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackM_upr1_0">
+      <static>true</static>
+      <pose>-18.8 -6.6000000000000005 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackM_upr1_1">
+      <static>true</static>
+      <pose>-16.25 -6.6000000000000005 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackM_upr1_2">
+      <static>true</static>
+      <pose>-13.700000000000001 -6.6000000000000005 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackM_upr1_3">
+      <static>true</static>
+      <pose>-11.150000000000002 -6.6000000000000005 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackN_panel">
+      <static>true</static>
+      <pose>-14.975000000000001 -0.7999999999999998 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>7.749999999999998 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>7.749999999999998 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackN_upr0_0">
+      <static>true</static>
+      <pose>-18.8 -1.9999999999999998 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackN_upr0_1">
+      <static>true</static>
+      <pose>-16.25 -1.9999999999999998 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackN_upr0_2">
+      <static>true</static>
+      <pose>-13.700000000000001 -1.9999999999999998 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackN_upr0_3">
+      <static>true</static>
+      <pose>-11.150000000000002 -1.9999999999999998 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_panel">
+      <static>true</static>
+      <pose>0.4499999999999999 0.9249999999999989 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 17.95 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 17.95 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_upr0_0">
+      <static>true</static>
+      <pose>-0.75 -8.0 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_upr0_1">
+      <static>true</static>
+      <pose>-0.75 -5.45 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_upr0_2">
+      <static>true</static>
+      <pose>-0.75 -2.9000000000000004 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_upr0_3">
+      <static>true</static>
+      <pose>-0.75 -0.35000000000000053 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_upr0_4">
+      <static>true</static>
+      <pose>-0.75 2.1999999999999993 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_upr0_5">
+      <static>true</static>
+      <pose>-0.75 4.75 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_upr0_6">
+      <static>true</static>
+      <pose>-0.75 7.299999999999999 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_upr0_7">
+      <static>true</static>
+      <pose>-0.75 9.849999999999998 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_upr1_0">
+      <static>true</static>
+      <pose>1.65 -8.0 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_upr1_1">
+      <static>true</static>
+      <pose>1.65 -5.45 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_upr1_2">
+      <static>true</static>
+      <pose>1.65 -2.9000000000000004 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_upr1_3">
+      <static>true</static>
+      <pose>1.65 -0.35000000000000053 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_upr1_4">
+      <static>true</static>
+      <pose>1.65 2.1999999999999993 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_upr1_5">
+      <static>true</static>
+      <pose>1.65 4.75 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_upr1_6">
+      <static>true</static>
+      <pose>1.65 7.299999999999999 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_upr1_7">
+      <static>true</static>
+      <pose>1.65 9.849999999999998 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2s_panel">
+      <static>true</static>
+      <pose>7.45 -4.175000000000001 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 7.749999999999999 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 7.749999999999999 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2s_upr0_0">
+      <static>true</static>
+      <pose>6.25 -8.0 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2s_upr0_1">
+      <static>true</static>
+      <pose>6.25 -5.45 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2s_upr0_2">
+      <static>true</static>
+      <pose>6.25 -2.9000000000000004 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2s_upr0_3">
+      <static>true</static>
+      <pose>6.25 -0.35000000000000053 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2s_upr1_0">
+      <static>true</static>
+      <pose>8.649999999999999 -8.0 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2s_upr1_1">
+      <static>true</static>
+      <pose>8.649999999999999 -5.45 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2s_upr1_2">
+      <static>true</static>
+      <pose>8.649999999999999 -2.9000000000000004 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2s_upr1_3">
+      <static>true</static>
+      <pose>8.649999999999999 -0.35000000000000053 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2n_panel">
+      <static>true</static>
+      <pose>7.45 6.7 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 5.199999999999999 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 5.199999999999999 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2n_upr0_0">
+      <static>true</static>
+      <pose>6.25 4.15 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2n_upr0_1">
+      <static>true</static>
+      <pose>6.25 6.7 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2n_upr0_2">
+      <static>true</static>
+      <pose>6.25 9.25 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2n_upr1_0">
+      <static>true</static>
+      <pose>8.649999999999999 4.15 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2n_upr1_1">
+      <static>true</static>
+      <pose>8.649999999999999 6.7 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2n_upr1_2">
+      <static>true</static>
+      <pose>8.649999999999999 9.25 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_panel">
+      <static>true</static>
+      <pose>14.45 -1.625 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 12.85 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 12.85 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_upr0_0">
+      <static>true</static>
+      <pose>13.25 -8.0 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_upr0_1">
+      <static>true</static>
+      <pose>13.25 -5.45 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_upr0_2">
+      <static>true</static>
+      <pose>13.25 -2.9000000000000004 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_upr0_3">
+      <static>true</static>
+      <pose>13.25 -0.35000000000000053 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_upr0_4">
+      <static>true</static>
+      <pose>13.25 2.1999999999999993 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_upr0_5">
+      <static>true</static>
+      <pose>13.25 4.75 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_upr1_0">
+      <static>true</static>
+      <pose>15.649999999999999 -8.0 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_upr1_1">
+      <static>true</static>
+      <pose>15.649999999999999 -5.45 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_upr1_2">
+      <static>true</static>
+      <pose>15.649999999999999 -2.9000000000000004 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_upr1_3">
+      <static>true</static>
+      <pose>15.649999999999999 -0.35000000000000053 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_upr1_4">
+      <static>true</static>
+      <pose>15.649999999999999 2.1999999999999993 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_upr1_5">
+      <static>true</static>
+      <pose>15.649999999999999 4.75 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 0.1 4.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 0.1 4.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="cold_room">
+      <static>true</static>
+      <pose>18.2 12.95 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>3.4 3.7 3.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>3.4 3.7 3.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/White</name></script></material></visual>
+      </link>
+    </model>
+    <model name="column_1">
+      <static>true</static>
+      <pose>-13.0 8.5 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.5 0.5 6.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.5 0.5 6.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="column_2">
+      <static>true</static>
+      <pose>0.45 10.4 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.5 0.5 6.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.5 0.5 6.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="column_3">
+      <static>true</static>
+      <pose>14.45 5.3 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.5 0.5 6.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.5 0.5 6.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="dock_door_1">
+      <static>true</static>
+      <pose>-19.55 3.5 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.7 0.2 3.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.7 0.2 3.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/DarkGrey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="dock_door_2">
+      <static>true</static>
+      <pose>-19.55 8.5 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.7 0.2 3.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.7 0.2 3.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/DarkGrey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="dock_door_3">
+      <static>true</static>
+      <pose>-19.55 13.5 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.7 0.2 3.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.7 0.2 3.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/DarkGrey</name></script></material></visual>
+      </link>
+    </model>
+    <model name="checkout_1">
+      <static>true</static>
+      <pose>1.0 -13.0 0.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.6 2.0 0.9</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.6 2.0 0.9</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Black</name></script></material></visual>
+      </link>
+    </model>
+    <model name="checkout_post_1">
+      <static>true</static>
+      <pose>1.0 -11.9 1.2 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.15 0.15 2.4</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.15 0.15 2.4</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Yellow</name></script></material></visual>
+      </link>
+    </model>
+    <model name="checkout_2">
+      <static>true</static>
+      <pose>3.5 -13.0 0.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.6 2.0 0.9</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.6 2.0 0.9</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Black</name></script></material></visual>
+      </link>
+    </model>
+    <model name="checkout_post_2">
+      <static>true</static>
+      <pose>3.5 -11.9 1.2 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.15 0.15 2.4</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.15 0.15 2.4</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Yellow</name></script></material></visual>
+      </link>
+    </model>
+    <model name="checkout_3">
+      <static>true</static>
+      <pose>6.0 -13.0 0.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.6 2.0 0.9</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.6 2.0 0.9</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Black</name></script></material></visual>
+      </link>
+    </model>
+    <model name="checkout_post_3">
+      <static>true</static>
+      <pose>6.0 -11.9 1.2 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.15 0.15 2.4</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.15 0.15 2.4</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Yellow</name></script></material></visual>
+      </link>
+    </model>
+    <model name="checkout_4">
+      <static>true</static>
+      <pose>8.5 -13.0 0.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.6 2.0 0.9</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.6 2.0 0.9</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Black</name></script></material></visual>
+      </link>
+    </model>
+    <model name="checkout_post_4">
+      <static>true</static>
+      <pose>8.5 -11.9 1.2 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.15 0.15 2.4</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.15 0.15 2.4</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Yellow</name></script></material></visual>
+      </link>
+    </model>
+    <model name="checkout_5">
+      <static>true</static>
+      <pose>11.0 -13.0 0.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.6 2.0 0.9</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.6 2.0 0.9</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Black</name></script></material></visual>
+      </link>
+    </model>
+    <model name="checkout_post_5">
+      <static>true</static>
+      <pose>11.0 -11.9 1.2 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.15 0.15 2.4</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.15 0.15 2.4</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Yellow</name></script></material></visual>
+      </link>
+    </model>
+    <model name="checkout_6">
+      <static>true</static>
+      <pose>13.5 -13.0 0.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.6 2.0 0.9</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.6 2.0 0.9</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Black</name></script></material></visual>
+      </link>
+    </model>
+    <model name="checkout_post_6">
+      <static>true</static>
+      <pose>13.5 -11.9 1.2 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.15 0.15 2.4</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.15 0.15 2.4</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Yellow</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackS_beam0_0">
+      <static>true</static>
+      <pose>-14.975000000000001 -13.649999999999999 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackS_beam0_1">
+      <static>true</static>
+      <pose>-14.975000000000001 -13.649999999999999 2.95 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackS_beam0_0t">
+      <static>true</static>
+      <pose>-14.975000000000001 -14.649999999999999 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackM_beam0_0">
+      <static>true</static>
+      <pose>-14.975000000000001 -8.950000000000001 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackM_beam0_1">
+      <static>true</static>
+      <pose>-14.975000000000001 -8.950000000000001 2.95 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackM_beam0_0t">
+      <static>true</static>
+      <pose>-14.975000000000001 -7.950000000000001 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackM_beam1_0">
+      <static>true</static>
+      <pose>-14.975000000000001 -6.65 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackM_beam1_1">
+      <static>true</static>
+      <pose>-14.975000000000001 -6.65 2.95 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackM_beam1_0t">
+      <static>true</static>
+      <pose>-14.975000000000001 -7.65 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackN_beam0_0">
+      <static>true</static>
+      <pose>-14.975000000000001 -1.9499999999999997 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackN_beam0_1">
+      <static>true</static>
+      <pose>-14.975000000000001 -1.9499999999999997 2.95 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="rackN_beam0_0t">
+      <static>true</static>
+      <pose>-14.975000000000001 -0.95 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>7.649999999999999 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_beam0_0">
+      <static>true</static>
+      <pose>-0.7000000000000001 0.9249999999999989 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 17.849999999999998 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 17.849999999999998 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_beam0_1">
+      <static>true</static>
+      <pose>-0.7000000000000001 0.9249999999999989 2.95 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 17.849999999999998 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 17.849999999999998 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_beam0_0t">
+      <static>true</static>
+      <pose>0.2999999999999998 0.9249999999999989 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 17.849999999999998 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 17.849999999999998 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_beam1_0">
+      <static>true</static>
+      <pose>1.5999999999999999 0.9249999999999989 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 17.849999999999998 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 17.849999999999998 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_beam1_1">
+      <static>true</static>
+      <pose>1.5999999999999999 0.9249999999999989 2.95 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 17.849999999999998 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 17.849999999999998 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row1_beam1_0t">
+      <static>true</static>
+      <pose>0.6000000000000001 0.9249999999999989 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 17.849999999999998 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 17.849999999999998 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2s_beam0_0">
+      <static>true</static>
+      <pose>6.3 -4.175000000000001 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 7.6499999999999995 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 7.6499999999999995 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2s_beam0_1">
+      <static>true</static>
+      <pose>6.3 -4.175000000000001 2.95 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 7.6499999999999995 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 7.6499999999999995 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2s_beam0_0t">
+      <static>true</static>
+      <pose>7.3 -4.175000000000001 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 7.6499999999999995 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 7.6499999999999995 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2s_beam1_0">
+      <static>true</static>
+      <pose>8.6 -4.175000000000001 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 7.6499999999999995 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 7.6499999999999995 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2s_beam1_1">
+      <static>true</static>
+      <pose>8.6 -4.175000000000001 2.95 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 7.6499999999999995 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 7.6499999999999995 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2s_beam1_0t">
+      <static>true</static>
+      <pose>7.6 -4.175000000000001 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 7.6499999999999995 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 7.6499999999999995 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2n_beam0_0">
+      <static>true</static>
+      <pose>6.3 6.7 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 5.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 5.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2n_beam0_1">
+      <static>true</static>
+      <pose>6.3 6.7 2.95 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 5.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 5.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2n_beam0_0t">
+      <static>true</static>
+      <pose>7.3 6.7 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 5.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 5.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2n_beam1_0">
+      <static>true</static>
+      <pose>8.6 6.7 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 5.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 5.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2n_beam1_1">
+      <static>true</static>
+      <pose>8.6 6.7 2.95 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 5.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 5.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row2n_beam1_0t">
+      <static>true</static>
+      <pose>7.6 6.7 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 5.1 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 5.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_beam0_0">
+      <static>true</static>
+      <pose>13.299999999999999 -1.625 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 12.75 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 12.75 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_beam0_1">
+      <static>true</static>
+      <pose>13.299999999999999 -1.625 2.95 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 12.75 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 12.75 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_beam0_0t">
+      <static>true</static>
+      <pose>14.299999999999999 -1.625 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 12.75 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 12.75 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_beam1_0">
+      <static>true</static>
+      <pose>15.6 -1.625 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 12.75 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 12.75 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_beam1_1">
+      <static>true</static>
+      <pose>15.6 -1.625 2.95 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 12.75 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 12.75 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="row3_beam1_0t">
+      <static>true</static>
+      <pose>14.6 -1.625 1.45 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.1 12.75 0.1</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.1 12.75 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="dock_1">
+      <static>true</static>
+      <pose>-18.5 11.0 0.001 0 0 0</pose>
+      <link name="link">
+        
+        <visual name="v"><geometry><box><size>1.4 1.2 0.002</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Green</name></script></material></visual>
+      </link>
+    </model>
+    <model name="dock_2">
+      <static>true</static>
+      <pose>-18.5 6.0 0.001 0 0 0</pose>
+      <link name="link">
+        
+        <visual name="v"><geometry><box><size>1.4 1.2 0.002</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Green</name></script></material></visual>
+      </link>
+    </model>
+    <model name="home">
+      <static>true</static>
+      <pose>-10.9 13.0 0.001 0 0 0</pose>
+      <link name="link">
+        
+        <visual name="v"><geometry><box><size>2.9 1.2 0.002</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Yellow</name></script></material></visual>
+      </link>
+    </model>
+    <model name="drop_1">
+      <static>true</static>
+      <pose>1.1 2.9 0.001 0 0 0</pose>
+      <link name="link">
+        
+        <visual name="v"><geometry><box><size>1.3 1.1 0.002</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="drop_2">
+      <static>true</static>
+      <pose>6.8 -3.6 0.001 0 0 0</pose>
+      <link name="link">
+        
+        <visual name="v"><geometry><box><size>1.3 1.1 0.002</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="drop_3">
+      <static>true</static>
+      <pose>15.1 0.35 0.001 0 0 0</pose>
+      <link name="link">
+        
+        <visual name="v"><geometry><box><size>1.3 1.1 0.002</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="pallet_1">
+      <allow_auto_disable>false</allow_auto_disable>
+      <pose>-18.5 11.0 0.0 0 0 0.000000</pose>
+      <link name="link">
+        <inertial>
+          <pose>0 0 0.6172 0 0 0</pose>
+          <mass>625.0</mass>
+          <inertia><ixx>107.9418</ixx><iyy>130.4584</iyy><izz>122.7233</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_l"><pose>0 0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_l"><pose>0 0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material></visual>
+      </link>
+    </model>
+    <model name="pallet_2">
+      <allow_auto_disable>false</allow_auto_disable>
+      <pose>-18.5 6.0 0.0 0 0 0.000000</pose>
+      <link name="link">
+        <inertial>
+          <pose>0 0 0.6100 0 0 0</pose>
+          <mass>475.0</mass>
+          <inertia><ixx>83.3342</ixx><iyy>100.4508</iyy><izz>93.3133</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_l"><pose>0 0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_l"><pose>0 0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Purple</name></script></material></visual>
+      </link>
+    </model>
+    <model name="pallet_3">
+      <allow_auto_disable>false</allow_auto_disable>
+      <pose>-18.1 -14.15 0.0 0 0 1.570796</pose>
+      <link name="link">
+        <inertial>
+          <pose>0 0 0.6227 0 0 0</pose>
+          <mass>825.0</mass>
+          <inertia><ixx>140.6939</ixx><iyy>170.4105</iyy><izz>161.9367</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_l"><pose>0 0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_l"><pose>0 0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material></visual>
+      </link>
+    </model>
+    <model name="pallet_4">
+      <allow_auto_disable>false</allow_auto_disable>
+      <pose>-14.4 -7.15 0.0 0 0 1.570796</pose>
+      <link name="link">
+        <inertial>
+          <pose>0 0 0.6020 0 0 0</pose>
+          <mass>375.0</mass>
+          <inertia><ixx>66.8835</ixx><iyy>80.4002</iyy><izz>73.7067</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_l"><pose>0 0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_l"><pose>0 0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Turquoise</name></script></material></visual>
+      </link>
+    </model>
+    <model name="pallet_5">
+      <allow_auto_disable>false</allow_auto_disable>
+      <pose>-13.0 -1.45 0.0 0 0 1.570796</pose>
+      <link name="link">
+        <inertial>
+          <pose>0 0 0.6203 0 0 0</pose>
+          <mass>725.0</mass>
+          <inertia><ixx>124.3232</ixx><iyy>150.4399</iyy><izz>142.3300</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_l"><pose>0 0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_l"><pose>0 0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Green</name></script></material></visual>
+      </link>
+    </model>
+    <model name="pallet_6">
+      <allow_auto_disable>false</allow_auto_disable>
+      <pose>13.8 -2.2 0.0 0 0 0.000000</pose>
+      <link name="link">
+        <inertial>
+          <pose>0 0 0.6129 0 0 0</pose>
+          <mass>525.0</mass>
+          <inertia><ixx>91.5432</ixx><iyy>110.4599</iyy><izz>103.1167</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_l"><pose>0 0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_l"><pose>0 0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material></visual>
+      </link>
+    </model>
+    <model name="pallet_7">
+      <allow_auto_disable>false</allow_auto_disable>
+      <pose>-11.85 -7.15 1.501 0 0 1.570796</pose>
+      <link name="link">
+        <inertial>
+          <pose>0 0 0.5962 0 0 0</pose>
+          <mass>325.0</mass>
+          <inertia><ixx>58.6319</ixx><iyy>70.3485</iyy><izz>63.9033</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="deck"><pose>0 0.0 0.12000000000000001 0 0 0</pose><geometry><box><size>1.2 1.0 0.04</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_l"><pose>0 0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_l"><pose>0 0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_c"><pose>0 0.0 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><surface><friction><ode><mu>0.5</mu><mu2>0.5</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="runner_r"><pose>0 -0.45 0.05 0 0 0</pose><geometry><box><size>1.2 0.1 0.1</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material></visual>
+        <collision name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><surface><friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction><contact><ode><kp>100000000</kp><kd>10000</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact></surface></collision>
+        <visual name="load"><pose>0 0 0.64 0 0 0</pose><geometry><box><size>1.18 0.98 1.0</size></box></geometry><material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Yellow</name></script></material></visual>
+        <visual name="aruco_0"><pose>0.5914999999999999 0.0 0.23500000000000001 0 0 0.000000</pose><geometry><box><size>0.002 0.16 0.16</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/7</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="aruco_1"><pose>-0.5914999999999999 0.0 0.23500000000000001 0 0 3.141593</pose><geometry><box><size>0.002 0.16 0.16</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/7</name></script></material><cast_shadows>false</cast_shadows></visual>
+      </link>
+    </model>
+    <model name="rack_labels">
+      <static>true</static>
+      <link name="link">
+        <visual name="label_rackM_f0_b0_s0"><pose>-18.1 -9.0015 1.56 0 0 -1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/20</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackM_f0_b0_s1"><pose>-16.95 -9.0015 1.56 0 0 -1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/21</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackM_f0_b1_s0"><pose>-15.55 -9.0015 1.56 0 0 -1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/22</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackM_f0_b1_s1"><pose>-14.4 -9.0015 1.56 0 0 -1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/23</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackM_f0_b2_s0"><pose>-13.0 -9.0015 1.56 0 0 -1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/24</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackM_f0_b2_s1"><pose>-11.85 -9.0015 1.56 0 0 -1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/25</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackM_f1_b0_s0"><pose>-18.1 -6.5985 1.56 0 0 1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/26</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackM_f1_b0_s1"><pose>-16.95 -6.5985 1.56 0 0 1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/27</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackM_f1_b1_s0"><pose>-15.55 -6.5985 1.56 0 0 1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/28</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackM_f1_b1_s1"><pose>-14.4 -6.5985 1.56 0 0 1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/29</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackM_f1_b2_s0"><pose>-13.0 -6.5985 1.56 0 0 1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/30</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackN_f0_b0_s0"><pose>-18.1 -2.0015 1.56 0 0 -1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/32</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackN_f0_b0_s1"><pose>-16.95 -2.0015 1.56 0 0 -1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/33</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackN_f0_b1_s0"><pose>-15.55 -2.0015 1.56 0 0 -1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/34</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackN_f0_b1_s1"><pose>-14.4 -2.0015 1.56 0 0 -1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/35</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackN_f0_b2_s0"><pose>-13.0 -2.0015 1.56 0 0 -1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/36</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackN_f0_b2_s1"><pose>-11.85 -2.0015 1.56 0 0 -1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/37</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackS_f0_b0_s0"><pose>-18.1 -13.5985 1.56 0 0 1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/38</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackS_f0_b0_s1"><pose>-16.95 -13.5985 1.56 0 0 1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/39</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackS_f0_b1_s0"><pose>-15.55 -13.5985 1.56 0 0 1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/40</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackS_f0_b1_s1"><pose>-14.4 -13.5985 1.56 0 0 1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/41</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackS_f0_b2_s0"><pose>-13.0 -13.5985 1.56 0 0 1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/42</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_rackS_f0_b2_s1"><pose>-11.85 -13.5985 1.56 0 0 1.570796</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/43</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f0_b0_s0"><pose>-0.7515 -7.3 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/44</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f0_b0_s1"><pose>-0.7515 -6.15 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/45</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f0_b1_s0"><pose>-0.7515 -4.75 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/46</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f0_b1_s1"><pose>-0.7515 -3.6 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/47</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f0_b2_s0"><pose>-0.7515 -2.2 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/48</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f0_b2_s1"><pose>-0.7515 -1.05 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/49</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f0_b3_s0"><pose>-0.7515 0.35 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/50</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f0_b3_s1"><pose>-0.7515 1.5 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/51</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f0_b4_s0"><pose>-0.7515 2.9 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/52</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f0_b4_s1"><pose>-0.7515 4.05 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/53</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f0_b5_s0"><pose>-0.7515 5.45 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/54</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f0_b5_s1"><pose>-0.7515 6.6 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/55</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f0_b6_s0"><pose>-0.7515 8.0 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/56</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f0_b6_s1"><pose>-0.7515 9.15 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/57</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f1_b0_s0"><pose>1.6515 -7.3 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/58</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f1_b0_s1"><pose>1.6515 -6.15 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/59</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f1_b1_s0"><pose>1.6515 -4.75 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/60</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f1_b1_s1"><pose>1.6515 -3.6 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/61</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f1_b2_s0"><pose>1.6515 -2.2 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/62</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f1_b2_s1"><pose>1.6515 -1.05 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/63</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f1_b3_s0"><pose>1.6515 0.35 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/64</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f1_b3_s1"><pose>1.6515 1.5 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/65</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f1_b4_s0"><pose>1.6515 2.9 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/66</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f1_b4_s1"><pose>1.6515 4.05 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/67</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f1_b5_s0"><pose>1.6515 5.45 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/68</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f1_b5_s1"><pose>1.6515 6.6 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/69</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f1_b6_s0"><pose>1.6515 8.0 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/70</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row1_f1_b6_s1"><pose>1.6515 9.15 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/71</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2n_f0_b0_s0"><pose>6.2485 4.85 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/72</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2n_f0_b0_s1"><pose>6.2485 6.0 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/73</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2n_f0_b1_s0"><pose>6.2485 7.4 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/74</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2n_f0_b1_s1"><pose>6.2485 8.55 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/75</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2n_f1_b0_s0"><pose>8.6515 4.85 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/76</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2n_f1_b0_s1"><pose>8.6515 6.0 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/77</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2n_f1_b1_s0"><pose>8.6515 7.4 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/78</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2n_f1_b1_s1"><pose>8.6515 8.55 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/79</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2s_f0_b0_s0"><pose>6.2485 -7.3 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/80</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2s_f0_b0_s1"><pose>6.2485 -6.15 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/81</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2s_f0_b1_s0"><pose>6.2485 -4.75 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/82</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2s_f0_b1_s1"><pose>6.2485 -3.6 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/83</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2s_f0_b2_s0"><pose>6.2485 -2.2 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/84</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2s_f0_b2_s1"><pose>6.2485 -1.05 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/85</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2s_f1_b0_s0"><pose>8.6515 -7.3 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/86</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2s_f1_b0_s1"><pose>8.6515 -6.15 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/87</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2s_f1_b1_s0"><pose>8.6515 -4.75 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/88</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2s_f1_b1_s1"><pose>8.6515 -3.6 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/89</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2s_f1_b2_s0"><pose>8.6515 -2.2 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/90</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row2s_f1_b2_s1"><pose>8.6515 -1.05 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/91</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f0_b0_s0"><pose>13.2485 -7.3 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/92</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f0_b0_s1"><pose>13.2485 -6.15 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/93</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f0_b1_s0"><pose>13.2485 -4.75 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/94</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f0_b1_s1"><pose>13.2485 -3.6 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/95</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f0_b2_s0"><pose>13.2485 -2.2 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/96</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f0_b2_s1"><pose>13.2485 -1.05 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/97</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f0_b3_s0"><pose>13.2485 0.35 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/98</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f0_b3_s1"><pose>13.2485 1.5 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/99</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f0_b4_s0"><pose>13.2485 2.9 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/100</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f0_b4_s1"><pose>13.2485 4.05 1.56 0 0 3.141593</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/101</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f1_b0_s0"><pose>15.6515 -7.3 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/102</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f1_b0_s1"><pose>15.6515 -6.15 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/103</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f1_b1_s0"><pose>15.6515 -4.75 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/104</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f1_b1_s1"><pose>15.6515 -3.6 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/105</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f1_b2_s0"><pose>15.6515 -2.2 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/106</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f1_b2_s1"><pose>15.6515 -1.05 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/107</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f1_b3_s0"><pose>15.6515 0.35 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/108</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f1_b3_s1"><pose>15.6515 1.5 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/109</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f1_b4_s0"><pose>15.6515 2.9 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/110</name></script></material><cast_shadows>false</cast_shadows></visual>
+        <visual name="label_row3_f1_b4_s1"><pose>15.6515 4.05 1.56 0 0 0.000000</pose><geometry><box><size>0.002 0.32 0.32</size></box></geometry><material><script><uri>model://forklift_markers/materials/scripts</uri><uri>model://forklift_markers/materials/textures</uri><name>ArucoMarker/111</name></script></material><cast_shadows>false</cast_shadows></visual>
+      </link>
+    </model>
+    <scene>
+      <ambient>0.60 0.60 0.60 1</ambient>
+      <background>0.70 0.78 0.86 1</background>
+      <shadows>false</shadows>
+    </scene>
+    <model name="decor_goods">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>true</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/goods.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="decor_lines">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/lines.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="decor_walls">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/walls.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="decor_lamps">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/lamps.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="decor_checkouts">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>true</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/checkouts.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="dock_door_panel_1">
+      <static>true</static>
+      <pose>-19.884999999999998 11.0 1.7 0 0 0.0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/rollup.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="dock_leveler_1">
+      <static>true</static>
+      <pose>-19.58 11.0 0.005 0 0 0.0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/leveler.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="dock_door_panel_2">
+      <static>true</static>
+      <pose>-19.884999999999998 6.0 1.7 0 0 0.0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/rollup.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="dock_leveler_2">
+      <static>true</static>
+      <pose>-19.58 6.0 0.005 0 0 0.0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/leveler.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_banner">
+      <static>true</static>
+      <pose>4.0 14.88 4.6 0 0 -1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_banner.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_recebimento">
+      <static>true</static>
+      <pose>-6.119999999999999 13.0 4.4 0 0 3.141592653589793</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_recebimento.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_estoque">
+      <static>true</static>
+      <pose>-6.119999999999999 -10.0 4.4 0 0 3.141592653589793</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_estoque.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_salao">
+      <static>true</static>
+      <pose>-5.880000000000001 13.0 4.4 0 0 0.0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_salao.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_caixas">
+      <static>true</static>
+      <pose>7.25 -10.9 4.2 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_caixas.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_doca1">
+      <static>true</static>
+      <pose>-19.88 11.0 3.75 0 0 0.0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_doca1.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_doca2">
+      <static>true</static>
+      <pose>-19.88 6.0 3.75 0 0 0.0</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_doca2.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_aisle0_0">
+      <static>true</static>
+      <pose>-3.4 -6.0 4.6 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_aisle0_0.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_aisle0_1">
+      <static>true</static>
+      <pose>-3.4 3.0 4.6 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_aisle0_1.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_aisle1_0">
+      <static>true</static>
+      <pose>3.95 -6.0 4.6 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_aisle1_0.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_aisle1_1">
+      <static>true</static>
+      <pose>3.95 3.0 4.6 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_aisle1_1.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_aisle2_0">
+      <static>true</static>
+      <pose>10.95 -6.0 4.6 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_aisle2_0.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_aisle2_1">
+      <static>true</static>
+      <pose>10.95 3.0 4.6 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_aisle2_1.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_aisle3_0">
+      <static>true</static>
+      <pose>17.85 -6.0 4.6 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_aisle3_0.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_aisle3_1">
+      <static>true</static>
+      <pose>17.85 3.0 4.6 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_aisle3_1.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_caixa1">
+      <static>true</static>
+      <pose>1.0 -11.9 2.62 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_caixa1.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_caixa2">
+      <static>true</static>
+      <pose>3.5 -11.9 2.62 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_caixa2.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_caixa3">
+      <static>true</static>
+      <pose>6.0 -11.9 2.62 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_caixa3.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_caixa4">
+      <static>true</static>
+      <pose>8.5 -11.9 2.62 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_caixa4.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_caixa5">
+      <static>true</static>
+      <pose>11.0 -11.9 2.62 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_caixa5.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <model name="sign_caixa6">
+      <static>true</static>
+      <pose>13.5 -11.9 2.62 0 0 1.5707963267948966</pose>
+      <link name="link">
+        <visual name="v"><cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>model://forklift_bot/meshes/market/sign_caixa6.dae</uri></mesh></geometry></visual>
+      </link>
+    </model>
+    <plugin name="people_bodies" filename="libpeople_bodies.so">
+      <robo>forklift</robo><ceder>true</ceder><espera_max>8</espera_max>
+      <pessoa nome="pessoa_1" v="1.15">-12.5 2.0 4  -7.0 2.0 4</pessoa>
+      <pessoa nome="pessoa_2" v="1.0">-14.0 -9.6 6  -14.0 -12.9 6</pessoa>
+      <pessoa nome="pessoa_3" v="1.25">2.2 -6.0 5  5.7 -6.0 5</pessoa>
+      <pessoa nome="pessoa_4" v="1.05">5.6 0.5 3  5.6 9.5 3</pessoa>
+      <pessoa nome="pessoa_5" v="1.2">7.4 0.2 4  7.4 3.5 4</pessoa>
+      <pessoa nome="pessoa_6" v="0.95">12.8 -6.0 5  10.9 1.0 25</pessoa>
+      <pessoa nome="pessoa_7" v="1.1">-5.3 0.0 3  -1.6 0.0 3</pessoa>
+    </plugin>
+    <model name="pessoa_1_corpo"><static>true</static><pose>-12.5 2.0 0 0 0 0</pose><link name="l"><collision name="perna_e"><pose>0 0.1 0.45 0 0 0</pose><geometry><cylinder><radius>0.07</radius><length>0.9</length></cylinder></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision><collision name="perna_d"><pose>0 -0.1 0.45 0 0 0</pose><geometry><cylinder><radius>0.07</radius><length>0.9</length></cylinder></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision>
+      <collision name="tronco"><pose>0 0 1.25 0 0 0</pose><geometry><box><size>0.25 0.42 0.7</size></box></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision>
+    </link></model>
+    <actor name="pessoa_1">
+      <pose>-12.5 2.0 1.0 1.5708 0 1.5708</pose>
+      <skin><filename>walk.dae</filename><scale>1.0</scale></skin>
+      <animation name="walking"><filename>walk.dae</filename><scale>1.0</scale><interpolate_x>true</interpolate_x></animation>
+      <animation name="standing"><filename>stand.dae</filename><scale>1.0</scale></animation>
+      <script><loop>true</loop><auto_start>true</auto_start></script>
+    </actor>
+    <model name="pessoa_2_corpo"><static>true</static><pose>-14.0 -9.6 0 0 0 0</pose><link name="l"><collision name="perna_e"><pose>0 0.1 0.45 0 0 0</pose><geometry><cylinder><radius>0.07</radius><length>0.9</length></cylinder></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision><collision name="perna_d"><pose>0 -0.1 0.45 0 0 0</pose><geometry><cylinder><radius>0.07</radius><length>0.9</length></cylinder></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision>
+      <collision name="tronco"><pose>0 0 1.25 0 0 0</pose><geometry><box><size>0.25 0.42 0.7</size></box></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision>
+    </link></model>
+    <actor name="pessoa_2">
+      <pose>-14.0 -9.6 1.0 1.5708 0 0.0000</pose>
+      <skin><filename>walk.dae</filename><scale>1.0</scale></skin>
+      <animation name="walking"><filename>walk.dae</filename><scale>1.0</scale><interpolate_x>true</interpolate_x></animation>
+      <animation name="standing"><filename>stand.dae</filename><scale>1.0</scale></animation>
+      <script><loop>true</loop><auto_start>true</auto_start></script>
+    </actor>
+    <model name="pessoa_3_corpo"><static>true</static><pose>2.2 -6.0 0 0 0 0</pose><link name="l"><collision name="perna_e"><pose>0 0.1 0.45 0 0 0</pose><geometry><cylinder><radius>0.07</radius><length>0.9</length></cylinder></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision><collision name="perna_d"><pose>0 -0.1 0.45 0 0 0</pose><geometry><cylinder><radius>0.07</radius><length>0.9</length></cylinder></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision>
+      <collision name="tronco"><pose>0 0 1.25 0 0 0</pose><geometry><box><size>0.25 0.42 0.7</size></box></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision>
+    </link></model>
+    <actor name="pessoa_3">
+      <pose>2.2 -6.0 1.0 1.5708 0 1.5708</pose>
+      <skin><filename>walk.dae</filename><scale>1.0</scale></skin>
+      <animation name="walking"><filename>walk.dae</filename><scale>1.0</scale><interpolate_x>true</interpolate_x></animation>
+      <animation name="standing"><filename>stand.dae</filename><scale>1.0</scale></animation>
+      <script><loop>true</loop><auto_start>true</auto_start></script>
+    </actor>
+    <model name="pessoa_4_corpo"><static>true</static><pose>5.6 0.5 0 0 0 0</pose><link name="l"><collision name="perna_e"><pose>0 0.1 0.45 0 0 0</pose><geometry><cylinder><radius>0.07</radius><length>0.9</length></cylinder></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision><collision name="perna_d"><pose>0 -0.1 0.45 0 0 0</pose><geometry><cylinder><radius>0.07</radius><length>0.9</length></cylinder></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision>
+      <collision name="tronco"><pose>0 0 1.25 0 0 0</pose><geometry><box><size>0.25 0.42 0.7</size></box></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision>
+    </link></model>
+    <actor name="pessoa_4">
+      <pose>5.6 0.5 1.0 1.5708 0 3.1416</pose>
+      <skin><filename>walk.dae</filename><scale>1.0</scale></skin>
+      <animation name="walking"><filename>walk.dae</filename><scale>1.0</scale><interpolate_x>true</interpolate_x></animation>
+      <animation name="standing"><filename>stand.dae</filename><scale>1.0</scale></animation>
+      <script><loop>true</loop><auto_start>true</auto_start></script>
+    </actor>
+    <model name="pessoa_5_corpo"><static>true</static><pose>7.4 0.2 0 0 0 0</pose><link name="l"><collision name="perna_e"><pose>0 0.1 0.45 0 0 0</pose><geometry><cylinder><radius>0.07</radius><length>0.9</length></cylinder></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision><collision name="perna_d"><pose>0 -0.1 0.45 0 0 0</pose><geometry><cylinder><radius>0.07</radius><length>0.9</length></cylinder></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision>
+      <collision name="tronco"><pose>0 0 1.25 0 0 0</pose><geometry><box><size>0.25 0.42 0.7</size></box></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision>
+    </link></model>
+    <actor name="pessoa_5">
+      <pose>7.4 0.2 1.0 1.5708 0 3.1416</pose>
+      <skin><filename>walk.dae</filename><scale>1.0</scale></skin>
+      <animation name="walking"><filename>walk.dae</filename><scale>1.0</scale><interpolate_x>true</interpolate_x></animation>
+      <animation name="standing"><filename>stand.dae</filename><scale>1.0</scale></animation>
+      <script><loop>true</loop><auto_start>true</auto_start></script>
+    </actor>
+    <model name="pessoa_6_corpo"><static>true</static><pose>12.8 -6.0 0 0 0 0</pose><link name="l"><collision name="perna_e"><pose>0 0.1 0.45 0 0 0</pose><geometry><cylinder><radius>0.07</radius><length>0.9</length></cylinder></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision><collision name="perna_d"><pose>0 -0.1 0.45 0 0 0</pose><geometry><cylinder><radius>0.07</radius><length>0.9</length></cylinder></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision>
+      <collision name="tronco"><pose>0 0 1.25 0 0 0</pose><geometry><box><size>0.25 0.42 0.7</size></box></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision>
+    </link></model>
+    <actor name="pessoa_6">
+      <pose>12.8 -6.0 1.0 1.5708 0 3.4066</pose>
+      <skin><filename>walk.dae</filename><scale>1.0</scale></skin>
+      <animation name="walking"><filename>walk.dae</filename><scale>1.0</scale><interpolate_x>true</interpolate_x></animation>
+      <animation name="standing"><filename>stand.dae</filename><scale>1.0</scale></animation>
+      <script><loop>true</loop><auto_start>true</auto_start></script>
+    </actor>
+    <model name="pessoa_7_corpo"><static>true</static><pose>-5.3 0.0 0 0 0 0</pose><link name="l"><collision name="perna_e"><pose>0 0.1 0.45 0 0 0</pose><geometry><cylinder><radius>0.07</radius><length>0.9</length></cylinder></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision><collision name="perna_d"><pose>0 -0.1 0.45 0 0 0</pose><geometry><cylinder><radius>0.07</radius><length>0.9</length></cylinder></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision>
+      <collision name="tronco"><pose>0 0 1.25 0 0 0</pose><geometry><box><size>0.25 0.42 0.7</size></box></geometry><surface><contact><collide_without_contact>true</collide_without_contact></contact></surface></collision>
+    </link></model>
+    <actor name="pessoa_7">
+      <pose>-5.3 0.0 1.0 1.5708 0 1.5708</pose>
+      <skin><filename>walk.dae</filename><scale>1.0</scale></skin>
+      <animation name="walking"><filename>walk.dae</filename><scale>1.0</scale><interpolate_x>true</interpolate_x></animation>
+      <animation name="standing"><filename>stand.dae</filename><scale>1.0</scale></animation>
+      <script><loop>true</loop><auto_start>true</auto_start></script>
+    </actor>
+  </world>
+</sdf>

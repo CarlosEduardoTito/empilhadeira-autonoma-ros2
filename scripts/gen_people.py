@@ -32,6 +32,10 @@ ROUTES = [
     ('pessoa_5', [(7.4, 0.2, 4), (7.4, 3.5, 4)]),             # cruza a passagem entre row2s e row2n
     ('pessoa_6', [(12.8, -6.0, 5), (10.9, 1.0, 25)]),         # vai ate o meio do corredor 2 e fica parada 25 s
 ]
+# so no mundo da missao --mercearia (gen_market --pessoa-mercearia): cruza o corredor da mercearia entre a porta do
+# estoque e o vao de destino (row1_f0_b3_s1, nivel 1.5 m), na frente do robo
+ROUTES_MERCEARIA = [('pessoa_7', [(-5.3, 0.0, 3), (-1.6, 0.0, 3)])]
+SPEED['pessoa_7'] = 1.1
 
 
 def trajectory(pts):
@@ -81,13 +85,14 @@ def body(name, x, y):
     </link></model>"""
 
 
-def sdf(ceder=True):
+def sdf(ceder=True, mercearia=False):
+    routes = ROUTES + (ROUTES_MERCEARIA if mercearia else [])
     rotas = ''.join(f'\n      <pessoa nome="{name}" v="{SPEED.get(name, WALK_V)}">'
-                    + '  '.join(f'{x} {y} {p}' for x, y, p in pts) + '</pessoa>' for name, pts in ROUTES)
+                    + '  '.join(f'{x} {y} {p}' for x, y, p in pts) + '</pessoa>' for name, pts in routes)
     out = (f'\n    <plugin name="people_bodies" filename="libpeople_bodies.so">'
            f'\n      <robo>forklift</robo><ceder>{str(ceder).lower()}</ceder><espera_max>8</espera_max>{rotas}'
            f'\n    </plugin>')
-    for name, pts in ROUTES:
+    for name, pts in routes:
         out += body(name, pts[0][0], pts[0][1]) + actor(name, pts)
     return out
 
@@ -96,7 +101,7 @@ def check():
     import gen_market as gm
     rects = gm.obstacle_rects()
     ok = True
-    for name, pts in ROUTES:
+    for name, pts in ROUTES + ROUTES_MERCEARIA:
         worst = (99.0, '')
         for a, b in zip(pts, pts[1:]):
             k = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 0.05))

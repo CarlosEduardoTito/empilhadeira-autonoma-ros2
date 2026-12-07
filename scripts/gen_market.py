@@ -165,6 +165,9 @@ PALLETS = [(pn, ln, *SLOTS[s][:3], m) for pn, ln, s, m, _ in _P]
 LEVEL1_Z = BEAM_Z[0] + 0.05
 PALLET_Z = {'pallet_7': LEVEL1_Z}
 HIGH_SLOTS = {s: PALLET_Z[pn] for pn, _, s, _, _ in _P if pn in PALLET_Z}   # vao -> altura (sem etiqueta do chao)
+# vaos de destino no 1o nivel elevado (guardar a 1.5 m): sem decoracao nesse nivel; a etiqueta do vao de chao fica,
+# o robo se guia por ela (mesma posicao no corredor, logo abaixo da longarina)
+HIGH_DROPS = {'row1_f0_b3_s1': LEVEL1_Z}   # mercearia
 LOAD_MASS = {ln: kg for _, ln, _, _, kg in _P}
 
 # ids ArUco (DICT_4X4_250): palete k -> k (placa na carga); vaos -> 20, 21, ... em ordem alfabetica
@@ -192,7 +195,7 @@ def box_model(name, x, y, z, sx, sy, sz, material, collision=True):
     </model>"""
 
 
-def write_world(out, pallet_markers=True, decor=True, people=False):
+def write_world(out, pallet_markers=True, decor=True, people=False, mercearia=False):
     body = ''
     for n, *w in WALLS:
         x, y, sx, sy = wall_rect(*w)
@@ -221,7 +224,7 @@ def write_world(out, pallet_markers=True, decor=True, people=False):
     body += extra
     if people:   # actors animados + corpo com colisao para os lidars
         import gen_people
-        body += gen_people.sdf(ceder=people != 'sem_ceder')
+        body += gen_people.sdf(ceder=people != 'sem_ceder', mercearia=mercearia)
     world = f"""<?xml version="1.0"?>
 <!-- GERADO por scripts/gen_market.py -- edite o script, nao este arquivo -->
 <sdf version="1.6">
@@ -421,9 +424,10 @@ def main():
     markers = '--sem-aruco-paletes' not in args
     decor = '--sem-decor' not in args
     people = 'sem_ceder' if '--pessoas-sem-ceder' in args else '--pessoas' in args
+    mercearia = '--pessoa-mercearia' in args     # + pessoa_7 cruzando o corredor da mercearia (missao --mercearia)
     args = [a for a in args if a not in ('--check', '--sem-aruco-paletes', '--sem-decor', '--pessoas',
-                                         '--pessoas-sem-ceder')]
-    write_world(args[0] if args else 'market.world', markers, decor, people)
+                                         '--pessoas-sem-ceder', '--pessoa-mercearia')]
+    write_world(args[0] if args else 'market.world', markers, decor, people, mercearia)
     if png:
         write_png(png)
     if do_check:

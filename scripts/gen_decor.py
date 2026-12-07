@@ -238,7 +238,7 @@ def goods_mesh(gm, rng):
         nyaw = gm.LABELS[sn][3]
         nxv, nyv = math.cos(nyaw), math.sin(nyaw)      # normal da face, para o corredor
         for zb, hmax in LEVELS:                        # niveis elevados: recuado 10 cm (atras da etiqueta)
-            if abs(gm.HIGH_SLOTS.get(sn, -1.0) - zb) < 0.01:
+            if abs({**gm.HIGH_SLOTS, **gm.HIGH_DROPS}.get(sn, -1.0) - zb) < 0.01:
                 pallet_load(Mesh(), rng, x, y, zb, along_x, goods, hmax)   # vao do palete real: descarta (mesmo rng)
                 continue
             pallet_load(m, rng, x - 0.10 * nxv, y - 0.10 * nyv, zb, along_x, goods, hmax)
