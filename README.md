@@ -11,12 +11,14 @@ Três lidars a 8 cm do chão fazem a camada de segurança para pessoas.
 |---|---|
 | ![empilhadeira](docs/img/forklift_agv.jpg) | ![planta](docs/img/market_plan.png) |
 
-**Vídeo da missão da mercearia** (2 min; clique na imagem para abrir): pega o pallet_4 no chão do estoque pelo
+**Vídeo da missão da mercearia** (2 min, 1080p no YouTube; clique na imagem para abrir): pega o pallet_4 no chão do estoque pelo
 detector de ML e guarda no 2º nível da mercearia (longarina a 1.5 m), com sete pessoas andando e uma cruzando o
 corredor na frente do robô. Os trajetos passam acelerados (até 6x) e os encaixes e os trechos com pessoa perto em
 tempo real. Na reprodução do vídeo as pessoas aparecem como bonecos simples que repetem os movimentos gravados.
 
-[![video da missao](docs/img/video_capa.jpg)](docs/video/missao_mercearia.mp4)
+[![video da missao](docs/img/video_capa.jpg)](https://youtu.be/M2EEJw7iivQ)
+
+Cópia em 720p no repositório: [docs/video/missao_mercearia.mp4](docs/video/missao_mercearia.mp4).
 
 Projeto acadêmico (UTFPR). Tudo roda em simulação; nada aqui é certificado para uso real (ver
 [Limitações](#limitações)).
