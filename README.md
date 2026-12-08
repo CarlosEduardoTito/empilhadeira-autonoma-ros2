@@ -231,7 +231,7 @@ launch/     sim, nav, slam, lift_test
 scripts/    nós (docking, mission, safety_monitor, localization_watchdog, aruco_detector, pallet_detector),
             geradores (gen_market, gen_decor, gen_meshes, gen_keepout, gen_nav2_params, gen_pallet_dataset)
             e testes (eval_*, safety_test, par_tests.sh)
-ml/         pesos do detector (YOLO11n-pose, 5.7 MB)
+ml/         pesos do detector (YOLO11n-pose, 5.7 MB, AGPL-3.0)
 meshes/     malhas do robô e do cenário (geradas por script)
 docs/       design.md (decisões, medições, bugs encontrados) e imagens
 ```
@@ -274,4 +274,8 @@ A decoração do atacarejo é só visual e não tem colisão. Ela não muda o li
 
 ## Licença
 
-MIT
+Código, malhas, mundos e documentação: MIT (ver [LICENSE](LICENSE)).
+
+Exceção: os pesos do detector em `ml/pallet_pose.pt` foram treinados a partir do YOLO11n-pose da
+[Ultralytics](https://github.com/ultralytics/ultralytics), que é distribuído sob AGPL-3.0. Esses pesos
+seguem a licença AGPL-3.0, não a MIT.
